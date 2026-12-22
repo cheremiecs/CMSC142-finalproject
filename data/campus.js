@@ -5,7 +5,8 @@
 //
 // nodes: x and y are positions on the drawn map (not meters).
 //   Restrooms also have floors, gender, status, ground (one is on the 1st floor)
-//   and elevator (the building has one).
+//   and elevator (the building has one). residentsOnly: true means only people who
+//   live in the residence halls can use it (told to us by the group).
 // edges: two-way walkways between node a and node b, weighted in meters.
 //   inside: true means the last stretch from a building's entrance to its restroom.
 //   Add accessible: false to an edge with stairs. The group has not marked any yet.
@@ -76,11 +77,11 @@ const CAMPUS = {
     {"id":"r2","type":"restroom","label":"Science Building restroom","x":379.4,"y":173.9,"bk":"2","floors":["1st","2nd","3rd","4th","5th","7th"],"gender":"Male + Female","status":"Checked by the group","ground":true,"elevator":true},
     {"id":"r3","type":"restroom","label":"Technology Innovation Center Bldg. restroom","x":210.4,"y":125.2,"bk":"3","floors":["2nd"],"gender":"Male + Female","status":"Not checked yet","ground":false,"elevator":false},
     {"id":"r4","type":"restroom","label":"Library Building restroom","x":108.3,"y":142.1,"bk":"4","floors":["1st","2nd"],"gender":"Male + Female","status":"Checked by the group","ground":true,"elevator":false},
-    {"id":"r5","type":"restroom","label":"Residence Halls restroom","x":259.6,"y":35.7,"bk":"5","floors":["1st","2nd"],"gender":"Comfort rooms (no detail)","status":"Not checked yet","ground":true,"elevator":false},
-    {"id":"r5a","type":"restroom","label":"Balay Varangao restroom","x":292.8,"y":32.1,"bk":"5a","floors":["2nd"],"gender":"Comfort rooms (no detail)","status":"Not checked yet","ground":false,"elevator":false},
-    {"id":"r5b","type":"restroom","label":"Lalahon Hall restroom","x":190.3,"y":55.5,"bk":"5b","floors":["1st","2nd"],"gender":"Comfort rooms (no detail)","status":"Not checked yet","ground":true,"elevator":false},
-    {"id":"r5c","type":"restroom","label":"Liadlaw Hall restroom","x":200,"y":13.5,"bk":"5c","floors":["1st","2nd","3rd","4th"],"gender":"Male + Female","status":"Checked by the group","ground":true,"elevator":false},
-    {"id":"r5d","type":"restroom","label":"Lihangin Hall restroom","x":365.5,"y":31.6,"bk":"5d","floors":["1st","2nd"],"gender":"Comfort rooms (no detail)","status":"Not checked yet","ground":true,"elevator":false},
+    {"id":"r5","type":"restroom","label":"Residence Halls restroom","x":259.6,"y":35.7,"bk":"5","floors":["1st","2nd"],"gender":"Comfort rooms (no detail)","status":"Not checked yet","ground":true,"elevator":false,"residentsOnly":true},
+    {"id":"r5a","type":"restroom","label":"Balay Varangao restroom","x":292.8,"y":32.1,"bk":"5a","floors":["2nd"],"gender":"Comfort rooms (no detail)","status":"Not checked yet","ground":false,"elevator":false,"residentsOnly":true},
+    {"id":"r5b","type":"restroom","label":"Lalahon Hall restroom","x":190.3,"y":55.5,"bk":"5b","floors":["1st","2nd"],"gender":"Comfort rooms (no detail)","status":"Not checked yet","ground":true,"elevator":false,"residentsOnly":true},
+    {"id":"r5c","type":"restroom","label":"Liadlaw Hall restroom","x":200,"y":13.5,"bk":"5c","floors":["1st","2nd","3rd","4th"],"gender":"Male + Female","status":"Checked by the group","ground":true,"elevator":false,"residentsOnly":true},
+    {"id":"r5d","type":"restroom","label":"Lihangin Hall restroom","x":365.5,"y":31.6,"bk":"5d","floors":["1st","2nd"],"gender":"Comfort rooms (no detail)","status":"Not checked yet","ground":true,"elevator":false,"residentsOnly":true},
     {"id":"r6","type":"restroom","label":"School of Management restroom","x":506.6,"y":149.3,"bk":"6","floors":["1st","2nd"],"gender":"Comfort rooms (no detail)","status":"Not checked yet","ground":true,"elevator":false},
     {"id":"r7","type":"restroom","label":"Undergraduate Building restroom","x":760.6,"y":236.6,"bk":"7","floors":["1st","3rd"],"gender":"Male + Female","status":"Not checked yet","ground":true,"elevator":false},
     {"id":"r8","type":"restroom","label":"Arts and Design Workshop Bldg. restroom","x":779.5,"y":355.9,"bk":"8","floors":["3rd"],"gender":"Comfort rooms (no detail)","status":"Not checked yet","ground":false,"elevator":false},

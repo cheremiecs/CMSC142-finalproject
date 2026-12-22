@@ -10,14 +10,17 @@ const WALK_SPEED = 78; // meters per minute
 const DEMO_CLOSED = CAMPUS.edges.find((edge) => edge.a === 'm7' && edge.b === 'm8');
 
 // What the user picked, and the answer for it
-const state = { start: 'G1', stepFree: false, closed: false, view: 'map' };
+const state = { start: 'G1', stepFree: false, resident: false, closed: false, view: 'map' };
 let results = [];
 
 /* ---------- 1. Finding the restroom ---------- */
 
 // Which restrooms count as an answer
 function isTarget(node) {
-  return node.type === 'restroom' && (!state.stepFree || node.ground || node.elevator);
+  if (node.type !== 'restroom') return false;
+  if (node.residentsOnly && !state.resident) return false;
+  if (state.stepFree && !node.ground && !node.elevator) return false;
+  return true;
 }
 
 // Which walkways Dijkstra may use
@@ -60,7 +63,7 @@ function showResults() {
     <div class="card">
       <h2>${node.label}</h2>
       <p class="distance"><b>${best.dist} m</b> about ${minutes} min walk</p>
-      <p>${node.floors.join(', ')} floor. ${node.gender}.${node.elevator ? ' Has an elevator.' : ''}</p>
+      <p>${node.floors.join(', ')} floor. ${node.gender}.${node.elevator ? ' Has an elevator.' : ''}${node.residentsOnly ? ' Residents only.' : ''}</p>
       <p class="${checked ? '' : 'unchecked'}">${node.status}</p>
       <ol class="steps">${steps.join('')}</ol>
     </div>
@@ -383,6 +386,7 @@ svg.addEventListener('pointerleave', () => { if (!drag) hideTip(); });
 
 $('start').onchange = (event) => setStart(event.target.value);
 $('step-free').onchange = (event) => { state.stepFree = event.target.checked; update(); };
+$('resident').onchange = (event) => { state.resident = event.target.checked; update(); };
 $('closed').onchange = (event) => { state.closed = event.target.checked; update(); };
 $('view-map').onclick = () => setView('map');
 $('view-graph').onclick = () => setView('graph');
@@ -397,5 +401,6 @@ showGraphCheck();
 applyCamera();
 // The browser may remember the checkboxes after a reload, so read them once
 state.stepFree = $('step-free').checked;
+state.resident = $('resident').checked;
 state.closed = $('closed').checked;
 update();

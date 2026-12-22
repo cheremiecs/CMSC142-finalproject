@@ -26,11 +26,11 @@ From where the user is on the UP Cebu campus, find the nearest restroom by walki
 - **Edges:** walkable connections, weighted in meters, mostly undirected. Attributes: `accessible` (false for stairs), `closed`.
 - **Algorithms:**
   - Dijkstra from the user's location, stopping at the first restroom popped. Also return the top 3 nearest by continuing the search.
-  - Accessible mode filters out non-accessible and closed edges before running Dijkstra.
+  - Filters decide what Dijkstra may use: edges (closed, stairs) and restrooms (step-free, residents only).
   - BFS for connectivity validation (every restroom reachable) and "within N hops".
-- **Own adjacency list in JavaScript.** The user has not explicitly confirmed JavaScript. Confirm it before large work.
+- **Own adjacency list in plain JavaScript.** Built. The user has seen it and not objected.
 - **Browser app, static HTML/CSS/JS, no backend.** It must work by opening the file locally, and can be hosted on GitHub Pages.
-- **Start location** is an "I'm here" dropdown, not GPS (GPS is unreliable indoors). GPS is a possible bonus and a limitation to mention in the report.
+- **Start location** is set with the "I'm here" dropdown, by tapping a building, or by dragging the person. It is not GPS (GPS is unreliable indoors). GPS is a possible bonus and a limitation to mention in the report.
 - **Two views of the same data:** a Map view (our own drawn campus map with the route on it) and a Graph view (dots and lines with meters, so graders can see the model).
 - **Name:** "UPC CRoute", taken from the user's landing page design (it replaces "Asa ang CR?"). The question "asa ang pinakaduol na cr ?!" is on the ticket sticker.
 
@@ -47,8 +47,11 @@ From where the user is on the UP Cebu campus, find the nearest restroom by walki
 - **Finder, built 2026-12-22** from the group's prototype in `asa-ang-cr-2d/` (kept as reference, the app does not load it), restyled to match the landing page.
   - `app.html`, `finder.css`, `finder.js`: the page, with Map and Graph views, pan and zoom, names on hover, and tap a building or drag the person to set the start. The person snaps to graph vertices only (not restrooms).
   - `graph.js`: Graph class with the adjacency list. `algorithms.js`: min-heap, Dijkstra (early stop, top 3), BFS.
-  - `data/campus.js`: 79 nodes and 80 edges. Meters are ESTIMATED from the UPsee map, not measured. `data/map-shapes.js`: the drawing only.
+  - `data/campus.js`: 79 nodes and 80 edges. Meters are not real, see Data. `data/map-shapes.js`: the drawing only.
   - `tests/algorithms.test.js`: run with `node tests/algorithms.test.js`. Covers the sample graph below and compares Dijkstra with Bellman-Ford on the campus graph.
+  - Residence hall restrooms (r5, r5a-r5d) have `residentsOnly: true` and are skipped unless "I live in the residence halls" is on. The user confirmed this rule 2026-12-22. Access rules for other buildings are not known yet.
+  - Why the person only stands on vertices: Dijkstra needs a vertex to start from. Stopping anywhere along a walkway (splitting an edge) was offered as an option, but the recommendation was to keep vertices and add missing spots.
+  - Style feedback from the user: no scanlines or dark edges over the map, and no glow on the title in the finder. The landing page still has both; the user was asked and has not answered.
   - Plain script tags, not ES modules, because modules are blocked when the page is opened from a file.
   - "Step-free restrooms only" filters restrooms (ground floor or elevator). It also skips edges with `accessible: false`, but no edge has that yet: the group must say where the stairs are.
 - A clickable design prototype exists as a Claude artifact (https://claude.ai/artifact/4rpijDzdSNX3PuKeziViwV). It has the finder layout: a left panel (I'm here dropdown, Accessible route checkbox, a "closed walkway" demo checkbox, result card with name, meters, minutes at 78 m/min and route steps, "Closest three" list) and a Map/Graph toggle on the right. It is a reference for the finder layout only; its old teal look is replaced by the style above. Its Dijkstra ran on invented sample data and was never run and checked.
@@ -67,13 +70,25 @@ Intended demo: start at the Entrance Gate (g1). Normal goes to the TIC restroom 
 ## Data
 - The restroom list comes from UPsee (https://upsee.sheldonarthursagrado.site/map), UP Cebu Campus Explorer, by Sheldon Arthurs Sagrado. UPsee numbering: 1 Admin, 2 Science, 3 TIC, 3a Cafeteria, 3b Clinic, 4 Library, 5 Residence Halls (5a-5d), 6 SoM (6a-6c), 7 Undergraduate, 8 and 9 Arts and Design Workshops, 10 ASX, 11 AS Bldg (11a-11c), 12 Union, 13 Cebu Cultural Center, 14 High School Area.
 - The group is checking it in a Google Sheet called "upc bathrooms" (columns: Bldg, Building, Floor, Listed on UPsee, Data flag, Group check, Ramp or elevator nearby, Notes). Group-confirmed so far: Science Bldg has 7 floors, Liadlaw Hall (5c) has 4 floors, Library has 2 floors. Each has male and female restrooms on every floor. Export the sheet as CSV and put it in `data/` when the group is done. Do not guess restroom data.
+- **The distances are not real.** The user said Claude made them (2026-12-22). The 62 outdoor edges are straight lines on the drawing times one scale of unknown origin (about 3 map units = 1 m). The 18 indoor edges are a flat 15 m placeholder. Which points connect is unchecked too. Call them sample data until checked.
+  - Why it matters: from 24 of the 61 start points, the second nearest restroom is within 20% of the nearest, so wrong distances could change the answer. From the Entrance Gate, TIC is 106 m and Admin 109 m.
+  - The user has no easy way to measure (no Google Street View inside campus). Suggested: Google Maps satellite view with "Measure distance", or counting steps (about 0.7 m each), for a few pairs, then rescale all outdoor edges together.
+  - App's straight-line values to compare: Entrance Gate to Exit Gate 118 m, High School Gate to AS Gate 86, Entrance Gate to Library entrance 79, Entrance Gate to Admin entrance 73, Exit Gate to ASX entrance 118, AS Gate to Union entrance 132.
+  - This is the likely "one limitation" for the report.
 - UPsee has no accessibility, covered walkway or exact restroom location data. The group has to supply walkway connections, distances and which edges have stairs.
 - Credit UPsee and Sheldon Arthurs Sagrado in the app and the report. The map is our own drawing, based on the UPsee map and the UP Cebu campus map, not to scale.
 
 ## Next steps (in order)
-1. Get the user's feedback on the finder.
-2. Replace estimated data in `data/campus.js` with real data from the group: measured meters, edges with stairs, and restrooms still "Not checked yet".
-3. README with setup and run instructions.
+1. Get answers from the group, then update `data/campus.js`:
+   - A few real distances, to fix the scale.
+   - Which walkways are wrong or missing, and which have stairs. The landing page says the accessible route skips stairs, which is not true until stairs are marked.
+   - Can non-residents walk past Lalahon Hall? The Liadlaw to TIC route goes that way.
+   - Are other restrooms restricted (staff only, high school only, locked after hours)?
+   - Does Science have a restroom on the 6th floor? The data skips it, but the group said every floor has one.
+   - 14 of 18 restrooms still say "Not checked yet".
+   - Places people often stay that have no start point (Soccer Field and Basketball Court have none).
+2. README with setup and run instructions.
+3. The 2-page report and the 5-minute video demo.
 
 ## Rules
 - Do not invent campus data. Anything not confirmed by the group is marked as sample.
