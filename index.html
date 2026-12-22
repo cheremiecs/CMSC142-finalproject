@@ -75,15 +75,13 @@
         <h2>What it does</h2>
         <p>Pick where you are. It adds up the meters along the walkways, then shows the closest CR, the route, and two backups. Can't take the stairs? The accessible route skips them.</p>
       </div>
-      <div class="info">
+      <div class="note">
         <h2>The algorithm</h2>
-        <p>We use <strong>Dijkstra's algorithm</strong>. It starts where you are and always explores the closest unvisited point next, adding up the meters along the way. The first restroom it reaches this way is the nearest one.</p>
-        <p>We also use <strong>breadth-first search (BFS)</strong> to check that every restroom on the map can be reached.</p>
+        <p>We use Dijkstra's algorithm. It always explores the closest point next, so the first CR it reaches is the nearest one. Breadth-first search (BFS) checks that every CR can be reached.</p>
       </div>
-      <div class="info">
+      <div class="note">
         <h2>The project</h2>
-        <p>UPC CRoute is a final project for <strong>CMSC 142: Design and Analysis of Algorithms</strong> at UP Cebu.</p>
-        <p>The campus is a <strong>weighted graph</strong>. Gates, buildings, junctions and restrooms are the points, and walkways are the lines between them.</p>
+        <p>A final project for CMSC 142: Design and Analysis of Algorithms at UP Cebu. The campus is a weighted graph: places are points, walkways are lines measured in meters.</p>
         <p class="credit">Restroom list based on <a href="https://upsee.sheldonarthursagrado.site/map">UPsee</a> by Sheldon Arthurs Sagrado.</p>
       </div>
     </div>

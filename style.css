@@ -312,11 +312,11 @@ a:focus-visible, button:focus-visible { outline: 3px solid #fff; outline-offset:
   font: 17px/1.6 var(--mono);
 }
 .about-inner {
-  max-width: 1080px;
+  max-width: 820px;
   margin: 0 auto;
   display: grid;
   grid-template-columns: 1fr 1fr;
-  gap: 48px 72px;
+  gap: 40px 60px;
 }
 
 /* Pinned paper notes. Text is sized in cqw (1% of the note's width),
@@ -324,7 +324,7 @@ a:focus-visible, button:focus-visible { outline: 3px solid #fff; outline-offset:
 .note {
   container-type: inline-size;
   width: 100%;
-  max-width: 500px;
+  max-width: 380px;
   aspect-ratio: 1000 / 1014;
   margin: 0 auto;
   background: url(note-dots.png) center / 100% 100% no-repeat;
@@ -348,31 +348,13 @@ a:focus-visible, button:focus-visible { outline: 3px solid #fff; outline-offset:
   line-height: 1.12;
   letter-spacing: -.03em;
 }
-
-/* Dark dotted panels */
-.info {
-  position: relative;
-  padding: 28px 32px;
-  font: 400 17px/1.55 Inter, "Helvetica Neue", Arial, sans-serif;
-  background:
-    radial-gradient(rgba(0, 0, 0, .35) 1px, transparent 1.4px) 0 0 / 4px 4px,
-    linear-gradient(rgba(30, 5, 8, .25), rgba(30, 5, 8, .6));
-}
-.info h2 {
-  margin: 0 0 16px;
-  color: var(--orange);
-  font: 700 clamp(28px, 3vw, 38px)/1.1 Inter, "Helvetica Neue", Arial, sans-serif;
-  letter-spacing: -.03em;
-  text-shadow: 0 0 22px rgba(255, 140, 40, .45);
-}
-.info p { margin: 0 0 16px; }
-.info strong, .info a { color: var(--orange); }
-.info .credit { margin: 28px 0 0; font-size: 14px; }
+.note .credit { font-size: 3.6cqw; line-height: 1.25; letter-spacing: 0; }
+.note a { color: inherit; }
 
 @media (max-width: 820px) {
   .about { padding-left: 14px; padding-right: 14px; }
   .about-inner { grid-template-columns: 1fr; gap: 32px; }
-  .info { padding: 24px 20px; }
+  .note { max-width: 320px; }
 }
 
 /* ---------- START: zoom into the screen ---------- */
