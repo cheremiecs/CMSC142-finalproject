@@ -36,7 +36,7 @@ From where the user is on the UP Cebu campus, find the nearest restroom by walki
 
 ## What exists
 - Work in this folder (`Documents/CMSC142-finalproject`, the git repo), not in `Documents/cmsc142`.
-- **Landing page, built 2026-12-22, waiting for the user's feedback.** Plain HTML/CSS/JS, opens by double-clicking `index.html`. Not committed yet as of that date.
+- **Landing page, built 2026-12-22, committed.** Plain HTML/CSS/JS, opens by double-clicking `index.html`. Has an about section with pinned notes below the first screen.
   - `index.html`: page structure. `style.css`: all styling. `landing.js`: interactions, in four commented sections. No graph code in these.
   - Look: retro CRT TVs on dark red, orange glowing "UPC CRoute" title, scanlines, paper stickers. The TVs are drawn in CSS because there was no TV image. Swap in a transparent PNG if the user sends one.
   - ASCII toilets and paper rolls can be dragged and tossed. `landing.js` draws a simple shape, splits it into a grid and turns each cell into a character.
@@ -44,7 +44,13 @@ From where the user is on the UP Cebu campus, find the nearest restroom by walki
   - START zooms into the screen, then opens `app.html`.
   - Colors: reds #7D1216, #4A0E12, #320A0D; orange #FFB54A; cream #F3E6D3. Fonts: Inter (Google Fonts) for the title, Courier New for terminal text.
   - Checked in Chrome with a mouse, at laptop, full HD and phone sizes. Touch dragging on a real phone is not tested.
-- `app.html`: a "Not built yet" placeholder. The real finder replaces it.
+- **Finder, built 2026-12-22** from the group's prototype in `asa-ang-cr-2d/` (kept as reference, the app does not load it), restyled to match the landing page.
+  - `app.html`, `finder.css`, `finder.js`: the page, with Map and Graph views, pan and zoom, names on hover, and tap a building or drag the person to set the start. The person snaps to graph vertices only (not restrooms).
+  - `graph.js`: Graph class with the adjacency list. `algorithms.js`: min-heap, Dijkstra (early stop, top 3), BFS.
+  - `data/campus.js`: 79 nodes and 80 edges. Meters are ESTIMATED from the UPsee map, not measured. `data/map-shapes.js`: the drawing only.
+  - `tests/algorithms.test.js`: run with `node tests/algorithms.test.js`. Covers the sample graph below and compares Dijkstra with Bellman-Ford on the campus graph.
+  - Plain script tags, not ES modules, because modules are blocked when the page is opened from a file.
+  - "Step-free restrooms only" filters restrooms (ground floor or elevator). It also skips edges with `accessible: false`, but no edge has that yet: the group must say where the stairs are.
 - A clickable design prototype exists as a Claude artifact (https://claude.ai/artifact/4rpijDzdSNX3PuKeziViwV). It has the finder layout: a left panel (I'm here dropdown, Accessible route checkbox, a "closed walkway" demo checkbox, result card with name, meters, minutes at 78 m/min and route steps, "Closest three" list) and a Map/Graph toggle on the right. It is a reference for the finder layout only; its old teal look is replaced by the style above. Its Dijkstra ran on invented sample data and was never run and checked.
 
 ## Sample graph from the prototype (invented, to be replaced by real data)
@@ -65,14 +71,9 @@ Intended demo: start at the Entrance Gate (g1). Normal goes to the TIC restroom 
 - Credit UPsee and Sheldon Arthurs Sagrado in the app and the report. The map is our own drawing, based on the UPsee map and the UP Cebu campus map, not to scale.
 
 ## Next steps (in order)
-0. **Current step:** finish the landing page with the user. They want it done before discussing anything else.
-1. Confirm with the user that the group is okay with plain JavaScript for the graph code.
-2. Create the campus data (nodes and edges) from the checked sheet plus real walkways and distances. Suggested: a `data/campus.js` file loaded with a script tag, because browsers usually block `fetch` of a `.json` file when the page is opened locally.
-3. Write `graph.js`: Graph class with an adjacency list, `addNode`, `addEdge`, and neighbors that respect the filters.
-4. Write `algorithms.js`: Dijkstra with early stop and top-N, BFS reachability. Test them with small cases and the sample graph above.
-5. Build the finder in `app.html` with the dropdown, toggles, result card and the Graph view.
-6. Build the Map view last. The user wants to work out how the map should look first, so do not start it until asked.
-7. README with setup and run instructions.
+1. Get the user's feedback on the finder.
+2. Replace estimated data in `data/campus.js` with real data from the group: measured meters, edges with stairs, and restrooms still "Not checked yet".
+3. README with setup and run instructions.
 
 ## Rules
 - Do not invent campus data. Anything not confirmed by the group is marked as sample.

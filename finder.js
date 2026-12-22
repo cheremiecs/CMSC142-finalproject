@@ -1,0 +1,401 @@
+// The finder page: reads the controls, runs the algorithms, draws the answer.
+// The graph itself is in graph.js, and Dijkstra and BFS are in algorithms.js.
+
+const $ = (id) => document.getElementById(id);
+const graph = Graph.from(CAMPUS);
+const nodeOf = (id) => graph.nodes.get(id);
+const restrooms = CAMPUS.nodes.filter((node) => node.type === 'restroom');
+
+const WALK_SPEED = 78; // meters per minute
+const DEMO_CLOSED = CAMPUS.edges.find((edge) => edge.a === 'm7' && edge.b === 'm8');
+
+// What the user picked, and the answer for it
+const state = { start: 'G1', stepFree: false, closed: false, view: 'map' };
+let results = [];
+
+/* ---------- 1. Finding the restroom ---------- */
+
+// Which restrooms count as an answer
+function isTarget(node) {
+  return node.type === 'restroom' && (!state.stepFree || node.ground || node.elevator);
+}
+
+// Which walkways Dijkstra may use
+function canUse(edge) {
+  if (state.closed && edge === DEMO_CLOSED) return false;
+  if (state.stepFree && edge.accessible === false) return false; // stairs
+  return true;
+}
+
+function update() {
+  results = findNearest(graph, state.start, isTarget, canUse, 3);
+  drawOverlay();
+  showResults();
+  if (!drag) movePerson(nodeOf(state.start));
+}
+
+/* ---------- 2. The left side ---------- */
+
+function row(tag, name, value) {
+  return `<${tag} class="row"><span>${name}</span><span>${value}</span></${tag}>`;
+}
+
+function showResults() {
+  const [best, ...others] = results;
+  if (!best) {
+    $('result').innerHTML = '<div class="card"><h2>No restroom found</h2><p>Nothing can be reached with these settings. Try turning one off.</p></div>';
+    return;
+  }
+  const node = nodeOf(best.id);
+  const minutes = Math.max(1, Math.round(best.dist / WALK_SPEED));
+  const checked = node.status.startsWith('Checked');
+
+  // One line per walkway on the route, with its meters
+  const steps = best.path.slice(1).map((id, i) => {
+    const { edge } = graph.neighbors(best.path[i]).find((next) => next.to === id);
+    return row('li', nodeOf(id).label, edge.meters + ' m');
+  });
+
+  $('result').innerHTML = `
+    <div class="card">
+      <h2>${node.label}</h2>
+      <p class="distance"><b>${best.dist} m</b> about ${minutes} min walk</p>
+      <p>${node.floors.join(', ')} floor. ${node.gender}.${node.elevator ? ' Has an elevator.' : ''}</p>
+      <p class="${checked ? '' : 'unchecked'}">${node.status}</p>
+      <ol class="steps">${steps.join('')}</ol>
+    </div>
+    ${others.length ? '<h3>Next closest</h3>' : ''}
+    <ul class="others">${others.map((r) => row('li', nodeOf(r.id).label, r.dist + ' m')).join('')}</ul>`;
+}
+
+function fillStartList() {
+  const groups = { gate: 'Gates', building: 'Buildings', place: 'Places', junction: 'Walkways' };
+  for (const [type, title] of Object.entries(groups)) {
+    const group = document.createElement('optgroup');
+    group.label = title;
+    CAMPUS.nodes.filter((node) => node.type === type)
+      .sort((a, b) => a.label.localeCompare(b.label))
+      .forEach((node) => group.append(new Option(node.label, node.id)));
+    $('start').append(group);
+  }
+  $('start').value = state.start;
+}
+
+function setStart(id) {
+  state.start = id;
+  $('start').value = id;
+  update();
+}
+
+// BFS check: can every restroom be reached?
+function showGraphCheck() {
+  const reached = bfs(graph, 'G1');
+  const count = restrooms.filter((node) => reached.has(node.id)).length;
+  $('graph-check').textContent =
+    `Graph: ${CAMPUS.nodes.length} vertices, ${CAMPUS.edges.length} edges. BFS check: ${count} of ${restrooms.length} restrooms can be reached.`;
+}
+
+/* ---------- 3. Drawing ---------- */
+
+const svg = $('map');
+
+// Make an SVG element. `text` is optional.
+function draw(parent, tag, attributes, text) {
+  const element = document.createElementNS('http://www.w3.org/2000/svg', tag);
+  for (const name in attributes) element.setAttribute(name, attributes[name]);
+  if (text !== undefined) element.textContent = text;
+  parent.append(element);
+  return element;
+}
+
+// A rounded label centered on (x, y)
+function drawPill(parent, x, y, text, attributes) {
+  const width = 14 + text.length * 7.4;
+  const pill = draw(parent, 'g', { ...attributes, transform: `translate(${x} ${y})` });
+  draw(pill, 'rect', { x: -width / 2, y: -10, width, height: 20, rx: 10 });
+  draw(pill, 'text', {}, text);
+  return pill;
+}
+
+const shapesLayer = draw(svg, 'g', { class: 'shapes' });
+const placesLayer = draw(svg, 'g', {});
+const overlay = draw(svg, 'g', { class: 'overlay' }); // redrawn on every update
+const spotsLayer = draw(svg, 'g', { class: 'spots' }); // only visible while dragging the person
+const person = draw(svg, 'g', { class: 'person', 'data-tip': 'Drag me' });
+
+// The parts of the map that never change
+function drawBaseMap() {
+  for (const { d, fill, stroke = 'none' } of MAP.shapes) {
+    draw(shapesLayer, 'path', { d, fill, stroke, 'fill-rule': 'evenodd', 'stroke-linejoin': 'round' });
+  }
+  draw(shapesLayer, 'text', { class: 'road-name', x: 760, y: 448 }, 'GORORDO AVE');
+
+  for (const place of MAP.places) {
+    const pill = drawPill(placesLayer, place.x, place.y, place.id, {
+      class: place.node ? 'place can-start' : 'place',
+      'data-node': place.node || '',
+      'data-tip': place.fullName
+    });
+    draw(pill, 'text', { class: 'name', y: 17 }, place.name);
+  }
+}
+
+function drawLine(edge, className) {
+  const a = nodeOf(edge.a), b = nodeOf(edge.b);
+  draw(overlay, 'line', { class: className, x1: a.x, y1: a.y, x2: b.x, y2: b.y });
+}
+
+function drawOverlay() {
+  overlay.replaceChildren();
+  const best = results[0];
+  const isGraph = state.view === 'graph';
+
+  if (isGraph) CAMPUS.edges.forEach((edge) => drawLine(edge, 'edge'));
+  if (state.closed) drawLine(DEMO_CLOSED, 'closed-edge');
+
+  if (best) {
+    const points = best.path.map((id) => `${nodeOf(id).x},${nodeOf(id).y}`).join(' ');
+    draw(overlay, 'polyline', { class: 'route-edge', points });
+    draw(overlay, 'polyline', { class: 'route', points });
+  }
+
+  if (isGraph) drawGraph(); else drawPins(best);
+
+  if (best) drawPill(overlay, nodeOf(best.id).x, nodeOf(best.id).y - 26, 'CR', { class: 'tag', 'data-tip': nodeOf(best.id).label });
+}
+
+// Map view: a small pin on each restroom
+function drawPins(best) {
+  for (const node of restrooms) {
+    if (best && node.id === best.id) continue; // it gets the big "CR" tag instead
+    const pin = draw(overlay, 'g', {
+      class: isTarget(node) ? 'pin' : 'pin skipped',
+      transform: `translate(${node.x} ${node.y - 18})`,
+      'data-tip': node.label
+    });
+    draw(pin, 'circle', { r: 8 });
+    draw(pin, 'text', {}, 'CR');
+  }
+}
+
+// Graph view: every vertex as a dot and every edge with its meters
+function drawGraph() {
+  for (const { a, b, meters } of CAMPUS.edges) {
+    const from = nodeOf(a), to = nodeOf(b);
+    // Short edges have no room for a number until you zoom in
+    const isShort = Math.hypot(from.x - to.x, from.y - to.y) < 60;
+    draw(overlay, 'text', {
+      class: isShort ? 'meters short' : 'meters',
+      x: (from.x + to.x) / 2,
+      y: (from.y + to.y) / 2
+    }, meters);
+  }
+  const radius = { restroom: 6, gate: 5, building: 4, place: 4, junction: 3 };
+  for (const { type, x, y } of CAMPUS.nodes) {
+    draw(overlay, 'circle', { class: `node ${type === 'place' ? 'place-node' : type}`, cx: x, cy: y, r: radius[type] });
+  }
+}
+
+function setView(view) {
+  state.view = view;
+  $('stage').classList.toggle('graph', view === 'graph');
+  $('view-map').setAttribute('aria-pressed', view === 'map');
+  $('view-graph').setAttribute('aria-pressed', view === 'graph');
+  drawOverlay();
+}
+
+/* ---------- 4. Moving around the map ---------- */
+
+// The camera: the map point in the middle of the screen, and the zoom (1 = whole campus)
+const HOME = { x: MAP.bounds.x + MAP.bounds.w / 2, y: MAP.bounds.y + MAP.bounds.h / 2 - 35, zoom: 1 }; // a bit low, so the buttons do not cover it
+let camera = { ...HOME };
+let scale = 1; // map units per screen pixel
+
+function applyCamera() {
+  hideTip(); // the label under it is about to move
+  const { width, height } = svg.getBoundingClientRect();
+  if (!width || !height) return;
+  scale = Math.max((MAP.bounds.w + 40) / width, (MAP.bounds.h + 150) / height) / camera.zoom;
+  const w = width * scale, h = height * scale;
+  svg.setAttribute('viewBox', `${camera.x - w / 2} ${camera.y - h / 2} ${w} ${h}`);
+  svg.classList.toggle('zoomed', camera.zoom > 1.6);
+  movePerson(personAt); // keeps the person the same size on screen
+}
+
+// Zoom while keeping the map point under (clientX, clientY) in place
+function zoomAt(factor, clientX, clientY) {
+  const box = svg.getBoundingClientRect();
+  const dx = clientX - (box.left + box.width / 2), dy = clientY - (box.top + box.height / 2);
+  const zoom = Math.min(8, Math.max(1, camera.zoom * factor));
+  const newScale = scale * camera.zoom / zoom;
+  camera = { x: camera.x + dx * (scale - newScale), y: camera.y + dy * (scale - newScale), zoom };
+  applyCamera();
+}
+
+function zoomMiddle(factor) {
+  const box = svg.getBoundingClientRect();
+  zoomAt(factor, box.left + box.width / 2, box.top + box.height / 2);
+}
+
+// Drag with one finger or the mouse, pinch with two fingers
+const pointers = new Map();
+let moved = 0;       // how far this drag went, so a drag is not mistaken for a tap
+let tapped = null;   // the place under the pointer when it went down
+let usedTwo = false;
+
+svg.addEventListener('pointerdown', (event) => {
+  if (drag) return; // ignore a second finger while dragging the person
+  if (pointers.size === 0 && event.target.closest('.person')) return startDrag(event);
+  if (pointers.size === 0) {
+    moved = 0;
+    usedTwo = false;
+    tapped = event.target.closest('.can-start');
+  } else {
+    usedTwo = true;
+  }
+  pointers.set(event.pointerId, { x: event.clientX, y: event.clientY });
+  svg.setPointerCapture(event.pointerId);
+});
+
+svg.addEventListener('pointermove', (event) => {
+  if (drag) return moveDrag(event);
+  const old = pointers.get(event.pointerId);
+  if (!old) return;
+  const now = { x: event.clientX, y: event.clientY };
+  if (pointers.size === 1) {
+    moved += Math.hypot(now.x - old.x, now.y - old.y);
+    camera.x -= (now.x - old.x) * scale;
+    camera.y -= (now.y - old.y) * scale;
+    applyCamera();
+  } else if (pointers.size === 2) {
+    const other = [...pointers].find(([id]) => id !== event.pointerId)[1];
+    const before = Math.hypot(old.x - other.x, old.y - other.y);
+    const after = Math.hypot(now.x - other.x, now.y - other.y);
+    if (before > 0) zoomAt(after / before, (now.x + other.x) / 2, (now.y + other.y) / 2);
+  }
+  pointers.set(event.pointerId, now);
+});
+
+svg.addEventListener('pointerup', (event) => {
+  if (drag) return endDrag(event);
+  pointers.delete(event.pointerId);
+  if (tapped && !usedTwo && moved < 6) setStart(tapped.dataset.node);
+  tapped = null;
+});
+svg.addEventListener('pointercancel', (event) => {
+  if (drag) return endDrag(event, true);
+  pointers.delete(event.pointerId); tapped = null;
+});
+svg.addEventListener('wheel', (event) => {
+  event.preventDefault();
+  if (drag) return;
+  zoomAt(event.deltaY > 0 ? 1 / 1.15 : 1.15, event.clientX, event.clientY);
+}, { passive: false });
+new ResizeObserver(applyCamera).observe(svg);
+
+/* ---------- 5. Dragging the person ---------- */
+
+// The person can only stand on a vertex of the graph, because Dijkstra has to
+// start from one. Restrooms are left out: you would already be there.
+const spots = CAMPUS.nodes.filter((node) => node.type !== 'restroom');
+const SNAP_DISTANCE = 45; // screen pixels
+const personAt = { x: 0, y: 0 }; // where the feet are, on the map
+let drag = null; // while dragging: { pointerId, from, dx, dy }
+
+function drawPerson() {
+  draw(person, 'rect', { class: 'grab-area', x: -24, y: -48, width: 48, height: 54 });
+  draw(person, 'path', { class: 'body', d: 'M-9 -14V-20Q-9 -26 0 -26Q9 -26 9 -20V-14H5V0H-5V-14Z' });
+  draw(person, 'circle', { class: 'body', cy: -33, r: 7 });
+  spots.forEach(({ x, y }) => draw(spotsLayer, 'circle', { cx: x, cy: y, r: 5 }));
+}
+
+function movePerson({ x, y }) {
+  personAt.x = x;
+  personAt.y = y;
+  person.setAttribute('transform', `translate(${x} ${y}) scale(${scale})`);
+}
+
+function startDrag(event) {
+  // Remember where on the person we grabbed, so they do not jump to the pointer
+  drag = {
+    pointerId: event.pointerId,
+    from: state.start,
+    dx: personAt.x - event.clientX * scale,
+    dy: personAt.y - event.clientY * scale
+  };
+  svg.setPointerCapture(event.pointerId);
+  svg.classList.add('placing');
+  hideTip();
+}
+
+function moveDrag(event) {
+  if (event.pointerId !== drag.pointerId) return;
+  movePerson({ x: event.clientX * scale + drag.dx, y: event.clientY * scale + drag.dy });
+
+  // Find the closest valid spot. If none is near, fall back to where the drag began.
+  const distance = (node) => Math.hypot(node.x - personAt.x, node.y - personAt.y);
+  const closest = spots.reduce((a, b) => (distance(b) < distance(a) ? b : a));
+  const isValid = distance(closest) <= SNAP_DISTANCE * scale;
+  const spot = isValid ? closest.id : drag.from;
+  if (spot !== state.start) setStart(spot); // the route updates while dragging
+
+  person.classList.toggle('lost', !isValid);
+  showTip(person, isValid ? closest.label : "Can't stand here");
+}
+
+// Let go: the person snaps to the chosen spot
+function endDrag(event, cancelled = false) {
+  if (event.pointerId !== drag.pointerId) return;
+  const { from } = drag;
+  drag = null;
+  svg.classList.remove('placing');
+  person.classList.remove('lost');
+  hideTip();
+  setStart(cancelled ? from : state.start);
+}
+
+/* ---------- 6. Names on hover ---------- */
+
+function hideTip() { $('tip').hidden = true; }
+
+// Show the name just above the label, but keep it inside the map
+function showTip(label, text = label.dataset.tip) {
+  const tip = $('tip');
+  tip.textContent = text;
+  tip.hidden = false;
+  const box = label.querySelector('rect, circle').getBoundingClientRect();
+  const stage = svg.getBoundingClientRect();
+  const left = box.left + box.width / 2 - stage.left - tip.offsetWidth / 2;
+  const above = box.top - stage.top - tip.offsetHeight - 6;
+  const below = box.bottom - stage.top + 6;
+  tip.style.left = Math.max(6, Math.min(left, stage.width - tip.offsetWidth - 6)) + 'px';
+  tip.style.top = (above > 6 ? above : below) + 'px';
+}
+
+svg.addEventListener('pointerover', (event) => {
+  if (drag) return; // dragging shows its own text
+  const label = event.target.closest('[data-tip]');
+  if (label && event.pointerType === 'mouse') showTip(label); else hideTip();
+});
+svg.addEventListener('pointerleave', () => { if (!drag) hideTip(); });
+
+/* ---------- 7. Start ---------- */
+
+$('start').onchange = (event) => setStart(event.target.value);
+$('step-free').onchange = (event) => { state.stepFree = event.target.checked; update(); };
+$('closed').onchange = (event) => { state.closed = event.target.checked; update(); };
+$('view-map').onclick = () => setView('map');
+$('view-graph').onclick = () => setView('graph');
+$('zoom-in').onclick = () => zoomMiddle(1.4);
+$('zoom-out').onclick = () => zoomMiddle(1 / 1.4);
+$('reset').onclick = () => { camera = { ...HOME }; applyCamera(); };
+
+fillStartList();
+drawBaseMap();
+drawPerson();
+showGraphCheck();
+applyCamera();
+// The browser may remember the checkboxes after a reload, so read them once
+state.stepFree = $('step-free').checked;
+state.closed = $('closed').checked;
+update();

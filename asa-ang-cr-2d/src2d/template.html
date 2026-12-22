@@ -1,0 +1,107 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Asa ang CR? 2D map prototype</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box}
+html,body{margin:0;height:100%}
+body{font-family:Inter,system-ui,sans-serif;color:#1B1B1B;background:#FAF7F2}
+#app{display:flex;height:100vh;min-height:620px}
+#panel{width:350px;flex:none;overflow:auto;padding:22px 22px 18px;display:flex;flex-direction:column;gap:16px;background:#FAF7F2;border-right:1px solid #E6E0D4}
+.brand{font-size:21px;font-weight:700;letter-spacing:-0.01em}
+.sub{font-size:13px;color:#5B5B5B;margin-top:2px}
+.pill{display:inline-block;font-size:11px;font-weight:600;color:#7A4B00;background:#FBE9C8;border-radius:99px;padding:3px 9px;margin-top:8px}
+label.f{display:flex;flex-direction:column;gap:6px;font-size:13px;font-weight:600}
+select{font:inherit;font-weight:500;padding:10px 12px;border:1px solid #CFC9BC;border-radius:8px;background:#fff;color:#1B1B1B}
+.chk{display:flex;gap:10px;align-items:flex-start;font-size:14px;line-height:1.35;cursor:pointer}
+.chk input{margin-top:3px;width:16px;height:16px;accent-color:#0F766E}
+#result{background:#fff;border:1px solid #E6E0D4;border-radius:12px;padding:16px}
+.kicker{font-size:11px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:#0F766E}
+.big{font-size:20px;font-weight:700;margin:4px 0 2px}
+.meters{font-size:14px;color:#4A4A4A}.meters b{font-size:22px;color:#C2410C;margin-right:6px}
+.steps{margin:12px 0 0;padding-left:20px;font-size:13px;line-height:1.55;color:#4A4A4A}
+.none{font-size:14px;color:#B91C1C}
+.info{font-size:13px;line-height:1.5;color:#4A4A4A;margin-top:8px}.info .ok{color:#0F766E;font-weight:600}.info .warn{color:#9A5B00;font-weight:600}
+.chk small{color:#5B5B5B;font-size:12px}
+h3{margin:0 0 6px;font-size:13px}
+#top3{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:6px}
+#top3 li{display:flex;justify-content:space-between;gap:8px;font-size:13px;background:#fff;border:1px solid #E6E0D4;border-radius:8px;padding:8px 10px}
+#top3 li.first{border-color:#0F766E}
+.small{font-size:12px;line-height:1.5;color:#5B5B5B}
+#stage{position:relative;flex:1;min-width:0;overflow:hidden;background:radial-gradient(ellipse at 50% 38%,#FFFFFF 0%,#FFF6E2 45%,#F4E5C4 100%);transition:background .4s}
+#stage.graph{background:radial-gradient(ellipse at 50% 40%,#FFFFFF 0%,#F4F2EC 70%,#E8E4D8 100%)}
+#map{position:absolute;inset:0;width:100%;height:100%;touch-action:none;cursor:grab;user-select:none;-webkit-user-select:none}#map:active{cursor:grabbing}
+#map text{font-family:Inter,system-ui,sans-serif}.nm{display:none}.z .nm{display:inline}.pillg{cursor:pointer}.pillg:hover rect{stroke:#C2410C}
+.toolbar{position:absolute;top:14px;left:14px;display:flex;gap:8px;flex-wrap:wrap;z-index:5}
+.seg{display:flex;background:#fff;border:1px solid #D8D2C4;border-radius:10px;overflow:hidden}
+.toolbar button{font:inherit;font-size:13px;font-weight:600;padding:9px 14px;border:0;background:#fff;color:#1B1B1B;cursor:pointer}
+.seg button.on{background:#0F766E;color:#fff}
+.tb{border:1px solid #D8D2C4!important;border-radius:10px}
+.hint{position:absolute;bottom:12px;left:14px;font-size:12px;color:#4A4A4A;background:rgba(255,255,255,.85);padding:6px 10px;border-radius:8px;z-index:5}
+.legend{position:absolute;bottom:12px;right:14px;font-size:12px;background:rgba(255,255,255,.9);padding:8px 12px;border-radius:8px;display:flex;gap:14px;flex-wrap:wrap;z-index:5}
+.legend i{display:inline-block;width:14px;height:6px;border-radius:3px;margin-right:6px;vertical-align:middle}
+.lbl.bldg{margin-top:20px;display:flex;align-items:center;gap:5px;background:rgba(255,255,255,.92);border:1px solid #D9CDB6;border-radius:99px;padding:2px 8px 2px 2px;text-shadow:none;font-size:11px}
+.lbl.bldg b{background:#7F1532;color:#fff;border-radius:99px;min-width:20px;height:18px;display:inline-flex;align-items:center;justify-content:center;padding:0 5px;font-size:10px}
+.lbl.minor{font-weight:500;font-style:italic;font-size:10px;color:#4A5A34}.lbl.minor.security{color:#5B2C7A}.lbl.minor.activity{color:#3F5A2B}
+.tag.closed{background:#C62828}
+.pin.off{background:#9A9484;opacity:.75}
+.lbl{font-size:11px;font-weight:600;color:#3B3426;white-space:nowrap;text-shadow:0 0 3px #fff,0 0 3px #fff,0 0 3px #fff,0 0 5px #fff}
+.lbl.road{letter-spacing:.3em;color:#fff;text-shadow:none;font-size:12px}
+.lbl.ground{font-weight:500;font-style:italic;color:#4A5A34}
+.lbl.gate{color:#5B2C7A}
+.lbl.edge{font-size:10px;background:rgba(255,255,255,.85);padding:1px 4px;border-radius:4px;color:#555;text-shadow:none}
+.lbl.node{font-size:11px}
+.lbl.node.restroom{color:#0F766E}
+.pin{width:24px;height:24px;border-radius:50%;background:#0F766E;color:#fff;font-weight:700;font-size:13px;display:flex;align-items:center;justify-content:center;border:2px solid #fff;box-shadow:0 1px 4px rgba(0,0,0,.35)}
+.pin.best{background:#C2410C;transform:scale(1.35)}
+.tag{font-size:12px;font-weight:700;padding:4px 9px;border-radius:99px;color:#fff;box-shadow:0 1px 4px rgba(0,0,0,.3)}
+.tag.you{background:#1B1B1B}.tag.dest{background:#C2410C}
+@media (max-width:860px){
+ #app{flex-direction:column;height:auto}
+ #panel{width:auto;border-right:0;border-bottom:1px solid #E6E0D4}
+ #stage{height:72vh;min-height:420px;flex:none}
+}
+</style>
+</head>
+<body>
+<div id="app">
+  <aside id="panel">
+    <div>
+      <div class="brand">Asa ang CR?</div>
+      <div class="sub">Find the nearest restroom at UP Cebu</div>
+      <span class="pill">Prototype: UPsee layout, estimated distances</span>
+    </div>
+    <label class="f">I'm here
+      <select id="start"></select>
+    </label>
+    <label class="chk"><input type="checkbox" id="acc"><span>Step-free restrooms only<br><small>Ground floor, or a building with an elevator (from the group sheet)</small></span></label>
+    <label class="chk"><input type="checkbox" id="closed"><span>Pretend the walkway from the Entrance Gate toward the TIC is closed</span></label>
+    <div id="result"></div>
+    <div>
+      <h3>Closest three</h3>
+      <ul id="top3"></ul>
+    </div>
+    <div class="small"><span id="counts"></span>. <span id="check"></span></div>
+    <div class="small">Building and place positions, numbers and names come from UPsee, UP Cebu Campus Explorer (upsee.sheldonarthursagrado.site) by Sheldon Arthurs Sagrado. The flat shapes were traced by our group from that layout. Restroom floors and checks come from our group sheet. Walkways and distances are estimated from the map, not measured.</div>
+  </aside>
+  <section id="stage">
+    <svg id="map" xmlns="http://www.w3.org/2000/svg"></svg>
+    <div class="toolbar">
+      <div class="seg"><button id="btn-map" class="on">Map</button><button id="btn-graph">Graph</button></div>
+      <button id="btn-reset" class="tb">Reset view</button>
+      <button id="btn-zin" class="tb">+</button><button id="btn-zout" class="tb">&minus;</button>
+    </div>
+    <div class="legend">
+      <span><i style="background:#C2410C"></i>Route</span>
+            <span><i style="background:#E39A93"></i>Closed</span>
+    </div>
+    <div class="hint">Drag to move, scroll or pinch to zoom, tap a building number to set "I'm here"</div>
+  </section>
+</div>
+<script>/*BUNDLE*/</script>
+</body>
+</html>

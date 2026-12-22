@@ -4,20 +4,57 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>UPC CRoute: finder</title>
-  <style>
-    body {
-      margin: 0; min-height: 100vh; display: grid; place-content: center; padding: 24px;
-      background: #140506; color: #ffb54a; font: 18px/1.5 "Courier New", monospace;
-    }
-    a { color: #f3e6d3; }
-  </style>
+  <link rel="icon" href="smiley.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap">
+  <link rel="stylesheet" href="finder.css">
 </head>
 <body>
-  <!-- Placeholder. The real finder replaces this page. -->
-  <main>
-    <h1>CRoute finder</h1>
-    <p>Not built yet.</p>
-    <a href="index.html">← Back</a>
-  </main>
+  <section class="controls">
+    <a class="back" href="index.html">← Back</a>
+    <h1>UPC <b>CRoute</b></h1>
+
+    <label class="field" for="start">I'm here</label>
+    <select id="start"></select>
+
+    <label class="check">
+      <input type="checkbox" id="step-free">
+      <span>Step-free restrooms only
+        <small>Has a ground floor CR, or the building has an elevator</small></span>
+    </label>
+    <label class="check">
+      <input type="checkbox" id="closed">
+      <span>Close a walkway
+        <small>Demo: blocks the path from the Entrance Gate to the TIC</small></span>
+    </label>
+  </section>
+
+  <section class="stage" id="stage">
+    <svg id="map" role="img" aria-label="Map of UP Cebu with the route to the nearest restroom"></svg>
+    <div class="toolbar">
+      <button type="button" id="view-map" aria-pressed="true">Map</button>
+      <button type="button" id="view-graph" aria-pressed="false">Graph</button>
+      <button type="button" id="zoom-in" class="gap" aria-label="Zoom in">+</button>
+      <button type="button" id="zoom-out" aria-label="Zoom out">−</button>
+      <button type="button" id="reset">Reset</button>
+    </div>
+    <div class="tip" id="tip" hidden></div>
+    <p class="hint">Drag the person, or tap a building number</p>
+  </section>
+
+  <section class="results">
+    <div id="result" aria-live="polite"></div>
+    <p class="fine" id="graph-check"></p>
+    <p class="fine">Distances are estimated from the map, not measured on foot. The map is not to scale. Layout, building names and restroom list are based on
+      <a href="https://upsee.sheldonarthursagrado.site/map">UPsee</a> by Sheldon Arthurs Sagrado.</p>
+  </section>
+
+  <!-- Order matters: data, then the graph, then the algorithms, then the page -->
+  <script src="data/campus.js"></script>
+  <script src="data/map-shapes.js"></script>
+  <script src="graph.js"></script>
+  <script src="algorithms.js"></script>
+  <script src="finder.js"></script>
 </body>
 </html>
