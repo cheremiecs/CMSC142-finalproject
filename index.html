@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>UPC CRoute</title>
+  <meta name="description" content="Find the nearest restroom at UP Cebu.">
+  <link rel="icon" href="smiley.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@600;700&display=swap">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <!-- landing.js fills this with draggable ASCII toilets and paper rolls -->
+  <div id="playground" aria-hidden="true"></div>
+
+  <!-- Decorative TVs, partly off screen -->
+  <div class="tv tv-top" aria-hidden="true">
+    <div class="screen"></div>
+    <div class="panel"><div class="vent"></div></div>
+  </div>
+  <div class="tv tv-bottom" aria-hidden="true">
+    <div class="screen"></div>
+    <div class="panel"><div class="vent"></div><div class="dial"></div><div class="knobs"></div></div>
+  </div>
+
+  <main class="tv tv-main" id="tv">
+    <div class="screen">
+      <h1><span class="upc">UPC</span> <span class="croute">CRoute</span></h1>
+      <a class="start" id="start" href="app.html" aria-describedby="start-tip">
+        <span class="led"></span>START <span aria-hidden="true">→</span>
+        <span class="tip" id="start-tip" role="tooltip">Click to Enter the Experience</span>
+      </a>
+    </div>
+
+    <div class="panel" aria-hidden="true">
+      <div class="vent"></div>
+      <div class="dial"></div>
+      <div class="buttons"><i></i><i></i></div>
+      <div class="knobs"></div>
+    </div>
+
+    <!-- Each sticker has two copies of its image: the glue mark and the sticker itself -->
+    <button class="sticker smiley" type="button" aria-label="Smiley sticker">
+      <img class="residue" src="smiley.png" alt="">
+      <span class="lift"><img src="smiley.png" alt="" draggable="false"></span>
+    </button>
+    <button class="sticker ticket" type="button" aria-label="Ticket sticker: asa ang pinakaduol na cr?!">
+      <img class="residue" src="asa.png" alt="">
+      <span class="lift"><img src="asa.png" alt="" draggable="false"></span>
+    </button>
+    <button class="sticker star" type="button" aria-label="Star sticker">
+      <img class="residue" src="star.png" alt="">
+      <span class="lift"><img src="star.png" alt="" draggable="false"></span>
+    </button>
+    <button class="sticker barcode" type="button" aria-label="Barcode sticker">
+      <img class="residue" src="barcode.png" alt="">
+      <span class="lift"><img src="barcode.png" alt="" draggable="false"></span>
+    </button>
+  </main>
+
+  <div class="flash" aria-hidden="true"></div>
+  <script src="landing.js"></script>
+</body>
+</html>
