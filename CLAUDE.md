@@ -51,6 +51,7 @@ From where the user is on the UP Cebu campus, find the nearest restroom by walki
   - `tests/algorithms.test.js`: run with `node tests/algorithms.test.js`. Covers the sample graph below and compares Dijkstra with Bellman-Ford on the campus graph.
   - Residence hall restrooms (r5, r5a-r5d) have `residentsOnly: true` and are skipped unless "I live in the residence halls" is on. The user confirmed this rule 2026-12-22. Access rules for other buildings are not known yet.
   - Why the person only stands on vertices: Dijkstra needs a vertex to start from. Stopping anywhere along a walkway (splitting an edge) was offered as an option, but the recommendation was to keep vertices and add missing spots.
+  - Phones: the map comes right after the dropdown, an answer bar sits on the map, and labels are bigger with the less important ones hidden until you zoom in (`sizeLabels` in `finder.js`). Checked in Chrome with simulated touch, upright and sideways. Not tested on a real phone.
   - Style feedback from the user: no scanlines or dark edges over the map, and no glow on the title in the finder. The landing page still has both; the user was asked and has not answered.
   - Plain script tags, not ES modules, because modules are blocked when the page is opened from a file.
   - "Step-free restrooms only" filters restrooms (ground floor or elevator). It also skips edges with `accessible: false`, but no edge has that yet: the group must say where the stairs are.

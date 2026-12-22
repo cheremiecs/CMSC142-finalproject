@@ -4,6 +4,8 @@
 const $ = (id) => document.getElementById(id);
 const graph = Graph.from(CAMPUS);
 const nodeOf = (id) => graph.nodes.get(id);
+// Restroom r11 belongs to the place labelled 11
+const placeOfRestroom = (id) => MAP.places.find((place) => 'r' + place.id === id);
 const restrooms = CAMPUS.nodes.filter((node) => node.type === 'restroom');
 
 const WALK_SPEED = 78; // meters per minute
@@ -45,6 +47,7 @@ function row(tag, name, value) {
 
 function showResults() {
   const [best, ...others] = results;
+  showAnswerBar(best);
   if (!best) {
     $('result').innerHTML = '<div class="card"><h2>No restroom found</h2><p>Nothing can be reached with these settings. Try turning one off.</p></div>';
     return;
@@ -69,6 +72,12 @@ function showResults() {
     </div>
     ${others.length ? '<h3>Next closest</h3>' : ''}
     <ul class="others">${others.map((r) => row('li', nodeOf(r.id).label, r.dist + ' m')).join('')}</ul>`;
+}
+
+// The short answer on top of the map (phones only)
+function showAnswerBar(best) {
+  const text = best ? placeOfRestroom(best.id).name + ' restroom' : 'No restroom found';
+  $('answer').innerHTML = `<span>${text}</span><b>${best ? best.dist + ' m ↓' : ''}</b>`;
 }
 
 function fillStartList() {
@@ -111,12 +120,13 @@ function draw(parent, tag, attributes, text) {
   return element;
 }
 
-// A rounded label centered on (x, y)
-function drawPill(parent, x, y, text, attributes) {
+// A rounded label centered on (x, y), or `lift` above it
+function drawPill(parent, x, y, text, attributes, lift = 0) {
   const width = 14 + text.length * 7.4;
-  const pill = draw(parent, 'g', { ...attributes, transform: `translate(${x} ${y})` });
-  draw(pill, 'rect', { x: -width / 2, y: -10, width, height: 20, rx: 10 });
-  draw(pill, 'text', {}, text);
+  const spot = draw(parent, 'g', { ...attributes, transform: `translate(${x} ${y})` });
+  const pill = draw(spot, 'g', { class: 'grow' });
+  draw(pill, 'rect', { x: -width / 2, y: -10 - lift, width, height: 20, rx: 10 });
+  draw(pill, 'text', { y: -lift }, text);
   return pill;
 }
 
@@ -137,6 +147,7 @@ function drawBaseMap() {
     const pill = drawPill(placesLayer, place.x, place.y, place.id, {
       class: place.node ? 'place can-start' : 'place',
       'data-node': place.node || '',
+      'data-place': place.id,
       'data-tip': place.fullName
     });
     draw(pill, 'text', { class: 'name', y: 17 }, place.name);
@@ -164,20 +175,22 @@ function drawOverlay() {
 
   if (isGraph) drawGraph(); else drawPins(best);
 
-  if (best) drawPill(overlay, nodeOf(best.id).x, nodeOf(best.id).y - 26, 'CR', { class: 'tag', 'data-tip': nodeOf(best.id).label });
+  if (best) drawPill(overlay, nodeOf(best.id).x, nodeOf(best.id).y, 'CR', { class: 'tag', 'data-tip': nodeOf(best.id).label }, 26);
 }
 
 // Map view: a small pin on each restroom
 function drawPins(best) {
   for (const node of restrooms) {
     if (best && node.id === best.id) continue; // it gets the big "CR" tag instead
-    const pin = draw(overlay, 'g', {
+    if (hiddenPlaces.has(placeOfRestroom(node.id).id)) continue;
+    const spot = draw(overlay, 'g', {
       class: isTarget(node) ? 'pin' : 'pin skipped',
-      transform: `translate(${node.x} ${node.y - 18})`,
+      transform: `translate(${node.x} ${node.y})`,
       'data-tip': node.label
     });
-    draw(pin, 'circle', { r: 8 });
-    draw(pin, 'text', {}, 'CR');
+    const pin = draw(spot, 'g', { class: 'grow' });
+    draw(pin, 'circle', { cy: -18, r: 8 });
+    draw(pin, 'text', { y: -18 }, 'CR');
   }
 }
 
@@ -213,16 +226,49 @@ function setView(view) {
 const HOME = { x: MAP.bounds.x + MAP.bounds.w / 2, y: MAP.bounds.y + MAP.bounds.h / 2 - 35, zoom: 1 }; // a bit low, so the buttons do not cover it
 let camera = { ...HOME };
 let scale = 1; // map units per screen pixel
+const SMALL_SCREEN = matchMedia('(max-width: 820px), (max-height: 500px)'); // same rule as finder.css
 
 function applyCamera() {
   hideTip(); // the label under it is about to move
   const { width, height } = svg.getBoundingClientRect();
   if (!width || !height) return;
-  scale = Math.max((MAP.bounds.w + 40) / width, (MAP.bounds.h + 150) / height) / camera.zoom;
+  // On phones, leave room for the buttons above the map and the answer bar below it
+  const fitHeight = SMALL_SCREEN.matches ? MAP.bounds.h / (height - 110) : (MAP.bounds.h + 150) / height;
+  scale = Math.max((MAP.bounds.w + 40) / width, fitHeight) / camera.zoom;
   const w = width * scale, h = height * scale;
   svg.setAttribute('viewBox', `${camera.x - w / 2} ${camera.y - h / 2} ${w} ${h}`);
-  svg.classList.toggle('zoomed', camera.zoom > 1.6);
+  svg.classList.toggle('zoomed', scale < 1);
+  sizeLabels();
   movePerson(personAt); // keeps the person the same size on screen
+}
+
+// On a phone the whole campus is tiny, so labels are drawn bigger. Bigger labels
+// would cover each other, so the less important ones wait until you zoom in.
+const LABEL_HEIGHT = 17; // screen pixels
+const hiddenPlaces = new Set();
+let grow = 1;
+
+function sizeLabels() {
+  const newGrow = SMALL_SCREEN.matches ? Math.max(1, LABEL_HEIGHT * scale / 20) : 1;
+  if (newGrow === grow) return; // nothing to do while only moving around
+  grow = newGrow;
+  svg.style.setProperty('--grow', grow);
+
+  hiddenPlaces.clear();
+  if (grow > 1) {
+    // Main buildings first (1, 2, 3), then their parts (3a, 3b), gates, and the rest
+    const rank = ({ id }) => [/^\d+$/, /^\d/, /^G/, /./].findIndex((pattern) => pattern.test(id));
+    const shown = [];
+    for (const place of [...MAP.places].sort((a, b) => rank(a) - rank(b))) {
+      const overlaps = shown.some((other) =>
+        Math.abs(place.x - other.x) < 30 * grow && Math.abs(place.y - other.y) < 30 * grow);
+      if (overlaps) hiddenPlaces.add(place.id); else shown.push(place);
+    }
+  }
+  placesLayer.querySelectorAll('.place').forEach((label) => {
+    label.style.display = hiddenPlaces.has(label.dataset.place) ? 'none' : '';
+  });
+  drawOverlay(); // the restroom pins hide with their labels
 }
 
 // Zoom while keeping the map point under (clientX, clientY) in place
