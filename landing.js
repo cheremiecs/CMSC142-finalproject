@@ -222,7 +222,10 @@ function animate(now) {
   const step = Math.min(3, (now - previous) / 16.7); // 1 = one frame at 60 fps
   previous = now;
   const warping = document.body.classList.contains('warp');
-  const tvBox = tv.getBoundingClientRect();
+  // Measure the TV from the top of the hero, so scrolling does not shift it
+  const tvRect = tv.getBoundingClientRect();
+  const heroTop = playground.getBoundingClientRect().top;
+  const tvBox = { left: tvRect.left, right: tvRect.right, top: tvRect.top - heroTop, bottom: tvRect.bottom - heroTop };
 
   for (const item of items) {
     if (!item.held && !warping) {
@@ -246,7 +249,12 @@ function animate(now) {
 }
 
 let resizeTimer;
+let builtW = innerWidth;
+let builtH = innerHeight;
 addEventListener('resize', () => {
+  // Phones resize slightly when the address bar hides on scroll. Ignore that.
+  if (innerWidth === builtW && Math.abs(innerHeight - builtH) < 120) return;
+  [builtW, builtH] = [innerWidth, innerHeight];
   clearTimeout(resizeTimer);
   resizeTimer = setTimeout(buildPlayground, 200);
 });

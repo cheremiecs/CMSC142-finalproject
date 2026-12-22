@@ -12,6 +12,8 @@
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
+  <!-- First screen: the TV and the toys -->
+  <div class="hero" id="hero">
   <!-- landing.js fills this with draggable ASCII toilets and paper rolls -->
   <div id="playground" aria-hidden="true"></div>
 
@@ -28,9 +30,8 @@
   <main class="tv tv-main" id="tv">
     <div class="screen">
       <h1><span class="upc">UPC</span> <span class="croute">CRoute</span></h1>
-      <a class="start" id="start" href="app.html" aria-describedby="start-tip">
+      <a class="start" id="start" href="app.html">
         <span class="led"></span>START <span aria-hidden="true">→</span>
-        <span class="tip" id="start-tip" role="tooltip">Click to Enter the Experience</span>
       </a>
     </div>
 
@@ -59,6 +60,34 @@
       <span class="lift"><img src="barcode.png" alt="" draggable="false"></span>
     </button>
   </main>
+
+  <a class="more" href="#about">What is this?<span aria-hidden="true"></span></a>
+  </div>
+
+  <!-- Second screen: what the app is and what it does -->
+  <section class="about" id="about">
+    <div class="about-inner">
+      <div class="note">
+        <h2>What is this?</h2>
+        <p>UPC CRoute finds the nearest restroom on the UP Cebu campus, measured by how far you actually walk. It is for students, staff and visitors who need a CR and don't know which building to try.</p>
+      </div>
+      <div class="note">
+        <h2>What it does</h2>
+        <p>Pick where you are. It adds up the meters along the walkways, then shows the closest CR, the route, and two backups. Can't take the stairs? The accessible route skips them.</p>
+      </div>
+      <div class="info">
+        <h2>The algorithm</h2>
+        <p>We use <strong>Dijkstra's algorithm</strong>. It starts where you are and always explores the closest unvisited point next, adding up the meters along the way. The first restroom it reaches this way is the nearest one.</p>
+        <p>We also use <strong>breadth-first search (BFS)</strong> to check that every restroom on the map can be reached.</p>
+      </div>
+      <div class="info">
+        <h2>The project</h2>
+        <p>UPC CRoute is a final project for <strong>CMSC 142: Design and Analysis of Algorithms</strong> at UP Cebu.</p>
+        <p>The campus is a <strong>weighted graph</strong>. Gates, buildings, junctions and restrooms are the points, and walkways are the lines between them.</p>
+        <p class="credit">Restroom list based on <a href="https://upsee.sheldonarthursagrado.site/map">UPsee</a> by Sheldon Arthurs Sagrado.</p>
+      </div>
+    </div>
+  </section>
 
   <div class="flash" aria-hidden="true"></div>
   <script src="landing.js"></script>
