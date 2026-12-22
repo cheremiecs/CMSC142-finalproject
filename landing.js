@@ -199,7 +199,8 @@ function addDragging(item) {
     if (reducedMotion || e.timeStamp - lastTime > 80) item.vx = item.vy = 0; // held still, so no toss
   };
   el.addEventListener('pointerup', release);
-  el.addEventListener('pointercancel', release);
+  // The browser cancels the drag when a swipe turns into scrolling, so no toss then
+  el.addEventListener('pointercancel', e => { release(e); item.vx = item.vy = 0; });
 }
 
 // If an object stops behind the main TV, slide it out so it can still be grabbed.

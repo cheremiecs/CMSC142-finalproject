@@ -44,7 +44,7 @@ body {
   left: 0;
   top: 0;
   cursor: grab;
-  touch-action: none;
+  touch-action: pan-y; /* up and down swipes scroll the page, sideways ones grab the toy */
   user-select: none;
   -webkit-user-select: none;
   will-change: transform;
@@ -353,6 +353,7 @@ a:focus-visible, button:focus-visible { outline: 3px solid #fff; outline-offset:
 .info {
   position: relative;
   padding: 28px 32px;
+  font: 400 17px/1.55 Inter, "Helvetica Neue", Arial, sans-serif;
   background:
     radial-gradient(rgba(0, 0, 0, .35) 1px, transparent 1.4px) 0 0 / 4px 4px,
     linear-gradient(rgba(30, 5, 8, .25), rgba(30, 5, 8, .6));
