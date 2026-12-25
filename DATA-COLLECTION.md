@@ -79,7 +79,7 @@ Suggested split:
 If there are only three of you, share zones G and H. Each person also measures the hotspots from step 1 that are in their zones.
 
 **For each row in your zones:**
-1. Find the two points. Open the app and drag the person around: the dots appear, and the name of the closest one shows up.
+1. Find the two points. Open the app and press **Graph**. Tap a dot (or hover with a mouse) to see its name. Zoom in if the dots are too close together.
 2. Walk between them the way people really walk, following the path. Don't cut across grass unless everyone does.
 3. Count your steps and write down the number. Write steps, not meters. We'll convert them later with your step length.
 4. Write **yes** under "Stairs?" if there are any steps on the way, even just a few. If there's also a ramp, write "yes, has ramp".

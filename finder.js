@@ -8,6 +8,14 @@ const nodeOf = (id) => graph.nodes.get(id);
 const placeOfRestroom = (id) => MAP.places.find((place) => 'r' + place.id === id);
 const restrooms = CAMPUS.nodes.filter((node) => node.type === 'restroom');
 
+// Where the user can start: the places marked on the map that are connected to the graph.
+// Walkway junctions are vertices too, but nobody says "I'm at a junction", so they are left out.
+const startPlaces = MAP.places.filter((place) => place.node).map((place) => {
+  const { id, type, label, x, y } = nodeOf(place.node);
+  // x, y: the entrance, where the route begins. labelX, labelY: the number on the map.
+  return { id, type, x, y, labelX: place.x, labelY: place.y, name: type === 'gate' ? label : place.fullName };
+});
+
 const WALK_SPEED = 78; // meters per minute
 const DEMO_CLOSED = CAMPUS.edges.find((edge) => edge.a === 'm7' && edge.b === 'm8');
 
@@ -81,13 +89,13 @@ function showAnswerBar(best) {
 }
 
 function fillStartList() {
-  const groups = { gate: 'Gates', building: 'Buildings', place: 'Places', junction: 'Walkways' };
+  const groups = { gate: 'Gates', building: 'Buildings', place: 'Places' };
   for (const [type, title] of Object.entries(groups)) {
     const group = document.createElement('optgroup');
     group.label = title;
-    CAMPUS.nodes.filter((node) => node.type === type)
-      .sort((a, b) => a.label.localeCompare(b.label))
-      .forEach((node) => group.append(new Option(node.label, node.id)));
+    startPlaces.filter((place) => place.type === type)
+      .sort((a, b) => a.name.localeCompare(b.name))
+      .forEach((place) => group.append(new Option(place.name, place.id)));
     $('start').append(group);
   }
   $('start').value = state.start;
@@ -207,9 +215,25 @@ function drawGraph() {
     }, meters);
   }
   const radius = { restroom: 6, gate: 5, building: 4, place: 4, junction: 3 };
-  for (const { type, x, y } of CAMPUS.nodes) {
-    draw(overlay, 'circle', { class: `node ${type === 'place' ? 'place-node' : type}`, cx: x, cy: y, r: radius[type] });
+  for (const { id, type, label, x, y } of CAMPUS.nodes) {
+    draw(overlay, 'circle', {
+      class: `node ${type === 'place' ? 'place-node' : type}`,
+      cx: x, cy: y, r: radius[type],
+      'data-id': id,
+      'data-tip': label
+    });
   }
+}
+
+// Fingers cannot hover, so a tap in Graph view shows the name of the closest dot
+function showDotName({ clientX, clientY }) {
+  const box = svg.getBoundingClientRect();
+  const x = camera.x + (clientX - box.left - box.width / 2) * scale;
+  const y = camera.y + (clientY - box.top - box.height / 2) * scale;
+  const distance = (node) => Math.hypot(node.x - x, node.y - y);
+  const closest = CAMPUS.nodes.reduce((a, b) => (distance(b) < distance(a) ? b : a));
+  if (distance(closest) > 24 * scale) return hideTip();
+  showTip(overlay.querySelector(`[data-id="${closest.id}"]`));
 }
 
 function setView(view) {
@@ -328,7 +352,10 @@ svg.addEventListener('pointermove', (event) => {
 svg.addEventListener('pointerup', (event) => {
   if (drag) return endDrag(event);
   pointers.delete(event.pointerId);
-  if (tapped && !usedTwo && moved < 6) setStart(tapped.dataset.node);
+  if (!usedTwo && moved < 6) {
+    if (tapped) setStart(tapped.dataset.node);
+    else if (state.view === 'graph') showDotName(event);
+  }
   tapped = null;
 });
 svg.addEventListener('pointercancel', (event) => {
@@ -344,9 +371,8 @@ new ResizeObserver(applyCamera).observe(svg);
 
 /* ---------- 5. Dragging the person ---------- */
 
-// The person can only stand on a vertex of the graph, because Dijkstra has to
-// start from one. Restrooms are left out: you would already be there.
-const spots = CAMPUS.nodes.filter((node) => node.type !== 'restroom');
+// The person can only stand at a marked place (startPlaces), at its entrance.
+// Each one is a vertex of the graph, because Dijkstra has to start from a vertex.
 const SNAP_DISTANCE = 45; // screen pixels
 const personAt = { x: 0, y: 0 }; // where the feet are, on the map
 let drag = null; // while dragging: { pointerId, from, dx, dy }
@@ -355,7 +381,7 @@ function drawPerson() {
   draw(person, 'rect', { class: 'grab-area', x: -24, y: -48, width: 48, height: 54 });
   draw(person, 'path', { class: 'body', d: 'M-9 -14V-20Q-9 -26 0 -26Q9 -26 9 -20V-14H5V0H-5V-14Z' });
   draw(person, 'circle', { class: 'body', cy: -33, r: 7 });
-  spots.forEach(({ x, y }) => draw(spotsLayer, 'circle', { cx: x, cy: y, r: 5 }));
+  startPlaces.forEach(({ x, y }) => draw(spotsLayer, 'circle', { cx: x, cy: y, r: 5 }));
 }
 
 function movePerson({ x, y }) {
@@ -381,15 +407,19 @@ function moveDrag(event) {
   if (event.pointerId !== drag.pointerId) return;
   movePerson({ x: event.clientX * scale + drag.dx, y: event.clientY * scale + drag.dy });
 
-  // Find the closest valid spot. If none is near, fall back to where the drag began.
-  const distance = (node) => Math.hypot(node.x - personAt.x, node.y - personAt.y);
-  const closest = spots.reduce((a, b) => (distance(b) < distance(a) ? b : a));
+  // Find the closest place, by its entrance or its number on the map.
+  // If none is near, fall back to where the drag began.
+  const distance = (place) => Math.min(
+    Math.hypot(place.x - personAt.x, place.y - personAt.y),
+    Math.hypot(place.labelX - personAt.x, place.labelY - personAt.y)
+  );
+  const closest = startPlaces.reduce((a, b) => (distance(b) < distance(a) ? b : a));
   const isValid = distance(closest) <= SNAP_DISTANCE * scale;
   const spot = isValid ? closest.id : drag.from;
   if (spot !== state.start) setStart(spot); // the route updates while dragging
 
   person.classList.toggle('lost', !isValid);
-  showTip(person, isValid ? closest.label : "Can't stand here");
+  showTip(person, isValid ? closest.name : "Can't stand here");
 }
 
 // Let go: the person snaps to the chosen spot
@@ -412,7 +442,7 @@ function showTip(label, text = label.dataset.tip) {
   const tip = $('tip');
   tip.textContent = text;
   tip.hidden = false;
-  const box = label.querySelector('rect, circle').getBoundingClientRect();
+  const box = (label.querySelector('rect, circle') || label).getBoundingClientRect();
   const stage = svg.getBoundingClientRect();
   const left = box.left + box.width / 2 - stage.left - tip.offsetWidth / 2;
   const above = box.top - stage.top - tip.offsetHeight - 6;
@@ -426,7 +456,7 @@ svg.addEventListener('pointerover', (event) => {
   const label = event.target.closest('[data-tip]');
   if (label && event.pointerType === 'mouse') showTip(label); else hideTip();
 });
-svg.addEventListener('pointerleave', () => { if (!drag) hideTip(); });
+svg.addEventListener('pointerleave', (event) => { if (!drag && event.pointerType === 'mouse') hideTip(); });
 
 /* ---------- 7. Start ---------- */
 
