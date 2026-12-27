@@ -16,6 +16,9 @@
 const CAMPUS = {
   nodes: [
     {"id":"G1","type":"gate","label":"Entrance Gate","x":199.2,"y":404.4},
+    {"id":"aG1","type":"place","label":"Entrance Gate Guard House (building)","x":196.3,"y":402.2},
+    {"id":"jGW","type":"junction","label":"Path to the Admin south door (west)","x":205,"y":343},
+    {"id":"jGE","type":"junction","label":"Path to the Admin south door (east)","x":394,"y":343},
     {"id":"G2","type":"gate","label":"Exit Gate","x":556.5,"y":402.5},
     {"id":"G3","type":"gate","label":"High School Gate","x":257.7,"y":454.7},
     {"id":"G4","type":"gate","label":"AS Gate","x":516.9,"y":449.5},
@@ -210,6 +213,9 @@ const CAMPUS = {
     {"a":"jC2","b":"b3","meters":24},
     {"a":"aA2b","b":"jC3","meters":38},
     {"a":"jC3","b":"b1","meters":8},
+    {"a":"aG1","b":"jGW","meters":20},
+    {"a":"jGW","b":"jGE","meters":63},
+    {"a":"jGE","b":"jC3","meters":9},
     {"a":"m7","b":"aA3","meters":7},
     {"a":"aA4","b":"aA5","meters":23},
     {"a":"hP1","b":"aA10","meters":15},

@@ -20,7 +20,7 @@ const WALK_SPEED = 78; // meters per minute
 const DEMO_CLOSED = CAMPUS.edges.find((edge) => edge.a === 'm7' && edge.b === 'm8');
 
 // What the user picked, and the answer for it
-const state = { start: 'G1', stepFree: false, resident: false, closed: false, view: 'map' };
+const state = { start: 'aG1', stepFree: false, resident: false, closed: false, view: 'map' };
 let results = [];
 
 /* ---------- 1. Finding the restroom ---------- */
@@ -75,7 +75,7 @@ function showResults() {
       <h2>${node.label}</h2>
       <p class="distance"><b>${best.dist} m</b> about ${minutes} min walk</p>
       <p>Has restrooms.${node.residentsOnly ? ' Residents only.' : ''}</p>
-      <p class="${checked ? '' : 'unchecked'}">${node.status}</p>
+      ${checked ? `<p>${node.status}</p>` : ''}
       <ol class="steps">${steps.join('')}</ol>
     </div>
     ${others.length ? '<h3>Next closest</h3>' : ''}

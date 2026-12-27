@@ -37,7 +37,7 @@ const MAP = {
     {"id":"P6","name":"AS Motorcycle Parking","fullName":"AS Motorcycle Parking","x":537.4,"y":548.8,"node":"aP6"},
     {"id":"P7","name":"AS Parking","fullName":"AS Parking","x":599.7,"y":537.8,"node":"aP7"},
     {"id":"A4","name":"Admin Field","fullName":"Admin Field","x":133.6,"y":302.5,"node":"aA4"},
-    {"id":"G1","name":"Entrance Gate Guard House","fullName":"Entrance Gate Guard House","x":196.3,"y":402.2,"node":"G1"},
+    {"id":"G1","name":"Entrance Gate Guard House","fullName":"Entrance Gate Guard House","x":196.3,"y":402.2,"node":"aG1"},
     {"id":"G3","name":"High School Guard House","fullName":"High School Guard House","x":260.2,"y":456.7,"node":null},
     {"id":"G4","name":"AS Guard House","fullName":"AS Guard House","x":515.3,"y":449.8,"node":"aG"},
     {"id":"G2","name":"Exit Gate Guard House","fullName":"Exit Gate Guard House","x":556.8,"y":400.5,"node":"G2"},

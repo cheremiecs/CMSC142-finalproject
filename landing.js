@@ -76,6 +76,40 @@ function drawPaper(ctx) {
   ctx.stroke();
 }
 
+// The cat picture is already split into cells (see ascii-cats.js). It sits beside the notes on the second screen.
+
+function makeCatAscii(grid, width) {
+  const height = width * 1.15;
+  const cellW = width / COLS;
+  const cellH = height / ROWS;
+  const dpr = window.devicePixelRatio || 1;
+  const output = document.createElement('canvas');
+  output.width = width * dpr;
+  output.height = height * dpr;
+  output.style.width = width + 'px';
+  output.style.height = height + 'px';
+  const text = output.getContext('2d');
+  text.scale(dpr, dpr);
+  text.font = `bold ${cellH * 1.35}px "Courier New", monospace`;
+  text.textAlign = 'center';
+  text.textBaseline = 'middle';
+  grid.forEach((line, row) => {
+    [...line].forEach((digit, col) => {
+      const level = Number(digit) / 8; // 0 to 1
+      let char = '';
+      if (level >= 0.5) {
+        char = OUTLINE[Math.min(OUTLINE.length - 1, Math.floor((level - 0.5) * 2 * OUTLINE.length) + 1)];
+        text.fillStyle = '#f6dfca';
+      } else if (level >= 0.13 && Math.random() < level * 1.6) {
+        char = SHADE[Math.floor(Math.random() * SHADE.length)];
+        text.fillStyle = '#f0793a';
+      }
+      if (char) text.fillText(char, (col + 0.5) * cellW, (row + 0.5) * cellH);
+    });
+  });
+  return output;
+}
+
 function makeAscii(draw, width) {
   // Step 1: the hidden picture
   const picture = document.createElement('canvas');
@@ -146,7 +180,13 @@ const PORTRAIT = [
   [drawToilet, 0.18, 0.78], [drawPaper, 0.82, 0.92],
 ];
 
+// Cats on the second screen, as fractions of that section
+const aboutPlayground = document.getElementById('about-playground');
+const ABOUT_LANDSCAPE = [[0.064, 0.181], [0.906, 0.183], [0.187, 0.459], [0.805, 0.513], [0.101, 0.771], [0.903, 0.860]];
+const ABOUT_PORTRAIT = [[0.12, 0.05], [0.88, 0.22], [0.10, 0.45], [0.90, 0.65], [0.15, 0.80], [0.85, 0.96]];
+
 let items = [];
+let aboutItems = [];
 let itemW = 0;
 let itemH = 0;
 
@@ -161,6 +201,18 @@ function buildPlayground() {
     playground.append(el);
     // x, y is the centre. vx, vy is the speed in pixels per frame at 60 fps.
     const item = { el, x: fx * innerWidth, y: fy * innerHeight, vx: 0, vy: 0, tilt: (i % 3 - 1) * 6, phase: i * 1.7, held: false };
+    addDragging(item);
+    return item;
+  });
+
+  aboutPlayground.replaceChildren();
+  const area = aboutPlayground.getBoundingClientRect();
+  aboutItems = (innerWidth > innerHeight ? ABOUT_LANDSCAPE : ABOUT_PORTRAIT).map(([fx, fy], i) => {
+    const el = document.createElement('div');
+    el.className = 'ascii';
+    el.append(makeCatAscii(CAT_ASCII.nerd, itemW));
+    aboutPlayground.append(el);
+    const item = { el, x: fx * area.width, y: fy * area.height, vx: 0, vy: 0, tilt: (i % 3 - 1) * 6, phase: i * 1.3, held: false, about: true };
     addDragging(item);
     return item;
   });
@@ -228,8 +280,10 @@ function animate(now) {
   const heroTop = playground.getBoundingClientRect().top;
   const tvBox = { left: tvRect.left, right: tvRect.right, top: tvRect.top - heroTop, bottom: tvRect.bottom - heroTop };
 
-  for (const item of items) {
-    if (!item.held && !warping) {
+  for (const item of [...items, ...aboutItems]) {
+    const width = item.about ? aboutPlayground.clientWidth : innerWidth;
+    const height = item.about ? aboutPlayground.clientHeight : innerHeight;
+    if (!item.held && !(warping && !item.about)) {
       item.x += item.vx * step;
       item.y += item.vy * step;
       const friction = Math.pow(0.95, step);
@@ -237,10 +291,10 @@ function animate(now) {
       item.vy *= friction;
       // Bounce off the window edges
       if (item.x < 0) { item.x = 0; item.vx = Math.abs(item.vx) * 0.7; }
-      if (item.x > innerWidth) { item.x = innerWidth; item.vx = -Math.abs(item.vx) * 0.7; }
+      if (item.x > width) { item.x = width; item.vx = -Math.abs(item.vx) * 0.7; }
       if (item.y < 0) { item.y = 0; item.vy = Math.abs(item.vy) * 0.7; }
-      if (item.y > innerHeight) { item.y = innerHeight; item.vy = -Math.abs(item.vy) * 0.7; }
-      if (Math.hypot(item.vx, item.vy) < 1) slideOutFromTv(item, tvBox, step);
+      if (item.y > height) { item.y = height; item.vy = -Math.abs(item.vy) * 0.7; }
+      if (!item.about && Math.hypot(item.vx, item.vy) < 1) slideOutFromTv(item, tvBox, step);
     }
     const bob = item.held || reducedMotion ? 0 : Math.sin(now / 900 + item.phase) * 5;
     item.el.style.transform =

@@ -49,6 +49,11 @@
     <p class="fine" id="graph-check"></p>
     <p class="fine">Distances are estimated from the map, not measured on foot. The map is not to scale. Layout, building names and restroom list are based on
       <a href="https://upsee.sheldonarthursagrado.site/map" target="_blank" rel="noopener noreferrer">UPsee</a>.</p>
+
+    <div class="how">
+      <h3>Behind the route</h3>
+      <p>Think of the campus as a map of dots and lines! Places, entrances and restrooms are the dots, and the walkways between them are the lines, each with its length in meters. When you pick where you are, Dijkstra's algorithm starts from your spot and keeps hopping to the closest dot next, so the very first restroom it finds is the nearest one by walking distance. Breadth-first search (BFS) is our safety check that every restroom can actually be reached from the gate. That's also why the person can only stand on marked places: the search needs a dot to start from. Walking time assumes 78 meters per minute. Heads up: these aren't real measurements, just distances estimated from the map. We're planning to update this soon to make it more accurate and add more info about the CRs, like their accessibility!</p>
+    </div>
   </section>
 
   <!-- Order matters: data, then the graph, then the algorithms, then the page -->

@@ -222,3 +222,10 @@ h3 { margin: 18px 0 4px; font-size: 15px; }
   .stage { position: sticky; top: 8px; align-self: start; height: calc(100vh - 16px); margin: 8px 8px 8px 0; border-width: 7px; border-radius: 20px; }
   .hint { display: none; }
 }
+
+/* The explanation under the results */
+.how { margin-top: 22px; padding-top: 6px; border-top: 1px solid rgba(243, 230, 211, .25); color: #e8d3c0; font-size: 14px; }
+.how h3 { margin: 12px 0 14px; color: var(--orange); font-size: 30px; font-weight: 600; line-height: 1; letter-spacing: -.03em; }
+.how h4 { margin: 14px 0 3px; font-size: 14px; color: var(--orange); }
+.how p { margin: 0; }
+.how b { color: var(--cream); }
