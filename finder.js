@@ -152,6 +152,7 @@ function drawBaseMap() {
   draw(shapesLayer, 'text', { class: 'road-name', x: 760, y: 448 }, 'GORORDO AVE');
 
   for (const place of MAP.places) {
+    if (place.hidden) continue; // can be stood on, but has no label
     const pill = drawPill(placesLayer, place.x, place.y, place.id, {
       class: place.node ? 'place can-start' : 'place',
       'data-node': place.node || '',
@@ -373,7 +374,7 @@ new ResizeObserver(applyCamera).observe(svg);
 
 // The person can only stand at a marked place (startPlaces), at its entrance.
 // Each one is a vertex of the graph, because Dijkstra has to start from a vertex.
-const SNAP_DISTANCE = 45; // screen pixels
+const SNAP_DISTANCE = 70; // screen pixels
 const personAt = { x: 0, y: 0 }; // where the feet are, on the map
 let drag = null; // while dragging: { pointerId, from, dx, dy }
 
