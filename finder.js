@@ -41,7 +41,7 @@ function canUse(edge) {
 }
 
 function update() {
-  results = findNearest(graph, state.start, isTarget, canUse, 3);
+  results = findNearest(graph, state.start, isTarget, canUse, 2);
   drawOverlay();
   showResults();
   if (!drag) movePerson(nodeOf(state.start));
@@ -462,9 +462,7 @@ svg.addEventListener('pointerleave', (event) => { if (!drag && event.pointerType
 /* ---------- 7. Start ---------- */
 
 $('start').onchange = (event) => setStart(event.target.value);
-$('step-free').onchange = (event) => { state.stepFree = event.target.checked; update(); };
 $('resident').onchange = (event) => { state.resident = event.target.checked; update(); };
-$('closed').onchange = (event) => { state.closed = event.target.checked; update(); };
 $('view-map').onclick = () => setView('map');
 $('view-graph').onclick = () => setView('graph');
 $('zoom-in').onclick = () => zoomMiddle(1.4);
@@ -477,7 +475,33 @@ drawPerson();
 showGraphCheck();
 applyCamera();
 // The browser may remember the checkboxes after a reload, so read them once
-state.stepFree = $('step-free').checked;
 state.resident = $('resident').checked;
-state.closed = $('closed').checked;
 update();
+
+// Drag the edge between the left side and the map to resize it (desktop layout only)
+(function () {
+  const handle = document.createElement('div');
+  handle.className = 'side-resizer';
+  handle.title = 'Drag to resize';
+  document.body.appendChild(handle);
+  const MIN = 260, KEY = 'upc-croute-side-width';
+  const clamp = (w) => Math.max(MIN, Math.min(w, window.innerWidth - 300));
+  const setWidth = (w) => document.body.style.setProperty('--side-w', clamp(w) + 'px');
+  try { const saved = parseInt(localStorage.getItem(KEY), 10); if (saved) setWidth(saved); } catch (e) {}
+  handle.addEventListener('pointerdown', (e) => {
+    e.preventDefault();
+    handle.setPointerCapture(e.pointerId);
+    document.body.classList.add('resizing');
+  });
+  handle.addEventListener('pointermove', (e) => {
+    if (document.body.classList.contains('resizing')) setWidth(e.clientX);
+  });
+  const stop = () => {
+    if (!document.body.classList.contains('resizing')) return;
+    document.body.classList.remove('resizing');
+    try { localStorage.setItem(KEY, parseInt(getComputedStyle(document.body).getPropertyValue('--side-w'), 10)); } catch (e) {}
+  };
+  handle.addEventListener('pointerup', stop);
+  handle.addEventListener('pointercancel', stop);
+  handle.addEventListener('dblclick', () => { document.body.style.removeProperty('--side-w'); try { localStorage.removeItem(KEY); } catch (e) {} });
+})();
