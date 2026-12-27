@@ -10,7 +10,7 @@
 const MAP = {
   bounds: { x: 34, y: -1, w: 946, h: 913 },
   places: [
-    {"id":"9","name":"Arts and Design Workshop 2","fullName":"Arts and Design Workshop Bldg. 2","x":876,"y":327,"node":"b9"},
+    {"id":"9","name":"Arts and Design Workshop 2","fullName":"Arts and Design Workshop Bldg. 2","x":876,"y":327,"node":"a9"},
     {"id":"10","name":"ASX","fullName":"Arts and Science Extension Bldg. (ASX)","x":913.2,"y":270.3,"node":"b10"},
     {"id":"8","name":"Arts and Design Workshop","fullName":"Arts and Design Workshop Bldg.","x":779.5,"y":355.9,"node":"b8"},
     {"id":"7","name":"Undergraduate","fullName":"Undergraduate Building","x":760.6,"y":236.6,"node":"b7"},
@@ -19,7 +19,7 @@ const MAP = {
     {"id":"6c","name":"Management 2","fullName":"Management Bldg. 2","x":489.7,"y":117.5,"node":"b6c"},
     {"id":"6","name":"School of Management","fullName":"School of Management","x":506.6,"y":149.3,"node":"b6"},
     {"id":"1","name":"Administration","fullName":"Administration Building","x":391,"y":263.3,"node":"b1"},
-    {"id":"2","name":"Science","fullName":"Science Building","x":379.4,"y":173.9,"node":"b2"},
+    {"id":"2","name":"Science","fullName":"Science Building","x":379.4,"y":173.9,"node":"aSci"},
     {"id":"5d","name":"Lihangin Hall","fullName":"Lihangin Hall","x":365.5,"y":31.6,"node":"b5d"},
     {"id":"5a","name":"Balay Varangao","fullName":"Balay Varangao","x":292.8,"y":32.1,"node":"b5a"},
     {"id":"5","name":"Residence Halls","fullName":"Residence Halls","x":259.6,"y":35.7,"node":"b5"},
