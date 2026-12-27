@@ -66,8 +66,9 @@ small { display: block; color: #d3b9a6; font-size: 13px; }
 .steps { margin: 12px 0 0; padding: 10px 0 0; border-top: 1px dashed #a98f7c; list-style: none; font-size: 14px; }
 .row { display: flex; justify-content: space-between; gap: 14px; padding: 3px 0; }
 .row span:last-child { flex: none; font: bold 14px/1.5 var(--mono); }
-h3 { margin: 18px 0 4px; font-size: 15px; }
+h3 { margin: 18px 0 4px; font-size: 15px; color: var(--orange); }
 .others { margin: 0; padding: 0; list-style: none; }
+.others, .others .row, .others .row * { color: var(--orange); }
 .others .row { padding: 7px 0; border-bottom: 1px solid rgba(243, 230, 211, .2); }
 .fine { margin: 14px 0 0; color: #d3b9a6; font-size: 13px; }
 
