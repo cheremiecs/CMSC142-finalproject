@@ -34,10 +34,12 @@
       <button type="button" id="view-graph" aria-pressed="false">Graph</button>
       <button type="button" id="zoom-in" class="gap" aria-label="Zoom in">+</button>
       <button type="button" id="zoom-out" aria-label="Zoom out">−</button>
+      <button type="button" id="rot-left" aria-label="Rotate left">↺</button>
+      <button type="button" id="rot-right" aria-label="Rotate right">↻</button>
       <button type="button" id="reset">Reset</button>
     </div>
     <div class="tip" id="tip" hidden></div>
-    <p class="hint">Drag the person, or tap a building number</p>
+    <p class="hint">Drag the person, or tap a building number. Right-drag or twist two fingers to rotate</p>
     <!-- Phones only: the answer on the map, so nobody has to scroll to see it -->
     <a class="answer" id="answer" href="#result"></a>
   </section>
@@ -46,7 +48,7 @@
     <div id="result" aria-live="polite"></div>
     <p class="fine" id="graph-check"></p>
     <p class="fine">Distances are estimated from the map, not measured on foot. The map is not to scale. Layout, building names and restroom list are based on
-      <a href="https://upsee.sheldonarthursagrado.site/map">UPsee</a> by Sheldon Arthurs Sagrado.</p>
+      <a href="https://upsee.sheldonarthursagrado.site/map" target="_blank" rel="noopener noreferrer">UPsee</a>.</p>
   </section>
 
   <!-- Order matters: data, then the graph, then the algorithms, then the page -->

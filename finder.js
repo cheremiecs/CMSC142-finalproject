@@ -74,7 +74,7 @@ function showResults() {
     <div class="card">
       <h2>${node.label}</h2>
       <p class="distance"><b>${best.dist} m</b> about ${minutes} min walk</p>
-      <p>${node.floors.join(', ')} floor. ${node.gender}.${node.elevator ? ' Has an elevator.' : ''}${node.residentsOnly ? ' Residents only.' : ''}</p>
+      <p>Has restrooms.${node.residentsOnly ? ' Residents only.' : ''}</p>
       <p class="${checked ? '' : 'unchecked'}">${node.status}</p>
       <ol class="steps">${steps.join('')}</ol>
     </div>
@@ -138,11 +138,12 @@ function drawPill(parent, x, y, text, attributes, lift = 0) {
   return pill;
 }
 
-const shapesLayer = draw(svg, 'g', { class: 'shapes' });
-const placesLayer = draw(svg, 'g', {});
-const overlay = draw(svg, 'g', { class: 'overlay' }); // redrawn on every update
-const spotsLayer = draw(svg, 'g', { class: 'spots' }); // only visible while dragging the person
-const person = draw(svg, 'g', { class: 'person', 'data-tip': 'Drag me' });
+const world = draw(svg, 'g', {}); // everything on the map; turning it turns the map
+const shapesLayer = draw(world, 'g', { class: 'shapes' });
+const placesLayer = draw(world, 'g', {});
+const overlay = draw(world, 'g', { class: 'overlay' }); // redrawn on every update
+const spotsLayer = draw(world, 'g', { class: 'spots' }); // only visible while dragging the person
+const person = draw(world, 'g', { class: 'person', 'data-tip': 'Drag me' });
 
 // The parts of the map that never change
 function drawBaseMap() {
@@ -229,8 +230,7 @@ function drawGraph() {
 // Fingers cannot hover, so a tap in Graph view shows the name of the closest dot
 function showDotName({ clientX, clientY }) {
   const box = svg.getBoundingClientRect();
-  const x = camera.x + (clientX - box.left - box.width / 2) * scale;
-  const y = camera.y + (clientY - box.top - box.height / 2) * scale;
+  const { x, y } = screenToMap(clientX, clientY);
   const distance = (node) => Math.hypot(node.x - x, node.y - y);
   const closest = CAMPUS.nodes.reduce((a, b) => (distance(b) < distance(a) ? b : a));
   if (distance(closest) > 24 * scale) return hideTip();
@@ -248,7 +248,7 @@ function setView(view) {
 /* ---------- 4. Moving around the map ---------- */
 
 // The camera: the map point in the middle of the screen, and the zoom (1 = whole campus)
-const HOME = { x: MAP.bounds.x + MAP.bounds.w / 2, y: MAP.bounds.y + MAP.bounds.h / 2 - 35, zoom: 1 }; // a bit low, so the buttons do not cover it
+const HOME = { x: MAP.bounds.x + MAP.bounds.w / 2, y: MAP.bounds.y + MAP.bounds.h / 2 - 35, zoom: 1, rot: 0 }; // a bit low, so the buttons do not cover it
 let camera = { ...HOME };
 let scale = 1; // map units per screen pixel
 const SMALL_SCREEN = matchMedia('(max-width: 820px), (max-height: 500px)'); // same rule as finder.css
@@ -262,6 +262,8 @@ function applyCamera() {
   scale = Math.max((MAP.bounds.w + 40) / width, fitHeight) / camera.zoom;
   const w = width * scale, h = height * scale;
   svg.setAttribute('viewBox', `${camera.x - w / 2} ${camera.y - h / 2} ${w} ${h}`);
+  world.setAttribute('transform', `rotate(${camera.rot} ${camera.x} ${camera.y})`);
+  svg.style.setProperty('--rot', camera.rot); // labels turn back, so the text stays upright
   svg.classList.toggle('zoomed', scale < 1);
   sizeLabels();
   movePerson(personAt); // keeps the person the same size on screen
@@ -296,13 +298,32 @@ function sizeLabels() {
   drawOverlay(); // the restroom pins hide with their labels
 }
 
+// A move on the screen (dx, dy pixels), as a move on the map before scaling: the map may be turned
+function turned(dx, dy) {
+  const a = -camera.rot * Math.PI / 180;
+  return { x: dx * Math.cos(a) - dy * Math.sin(a), y: dx * Math.sin(a) + dy * Math.cos(a) };
+}
+
+// The map point under a screen position
+function screenToMap(clientX, clientY) {
+  const box = svg.getBoundingClientRect();
+  const v = turned((clientX - box.left - box.width / 2) * scale, (clientY - box.top - box.height / 2) * scale);
+  return { x: camera.x + v.x, y: camera.y + v.y };
+}
+
+function rotateBy(degrees) {
+  camera.rot += degrees;
+  applyCamera();
+}
+
 // Zoom while keeping the map point under (clientX, clientY) in place
 function zoomAt(factor, clientX, clientY) {
   const box = svg.getBoundingClientRect();
   const dx = clientX - (box.left + box.width / 2), dy = clientY - (box.top + box.height / 2);
   const zoom = Math.min(8, Math.max(1, camera.zoom * factor));
   const newScale = scale * camera.zoom / zoom;
-  camera = { x: camera.x + dx * (scale - newScale), y: camera.y + dy * (scale - newScale), zoom };
+  const v = turned(dx, dy);
+  camera = { ...camera, x: camera.x + v.x * (scale - newScale), y: camera.y + v.y * (scale - newScale), zoom };
   applyCamera();
 }
 
@@ -316,9 +337,16 @@ const pointers = new Map();
 let moved = 0;       // how far this drag went, so a drag is not mistaken for a tap
 let tapped = null;   // the place under the pointer when it went down
 let usedTwo = false;
+let turning = null;   // while turning the map with the mouse: { id, last angle }
 
 svg.addEventListener('pointerdown', (event) => {
   if (drag) return; // ignore a second finger while dragging the person
+  if (pointers.size === 0 && (event.button === 2 || event.shiftKey)) { // right button or Shift: turn the map
+    const box = svg.getBoundingClientRect();
+    turning = { id: event.pointerId, last: Math.atan2(event.clientY - box.top - box.height / 2, event.clientX - box.left - box.width / 2) };
+    svg.setPointerCapture(event.pointerId);
+    return;
+  }
   if (pointers.size === 0 && event.target.closest('.person')) return startDrag(event);
   if (pointers.size === 0) {
     moved = 0;
@@ -333,24 +361,38 @@ svg.addEventListener('pointerdown', (event) => {
 
 svg.addEventListener('pointermove', (event) => {
   if (drag) return moveDrag(event);
+  if (turning && event.pointerId === turning.id) {
+    const box = svg.getBoundingClientRect();
+    const angle = Math.atan2(event.clientY - box.top - box.height / 2, event.clientX - box.left - box.width / 2);
+    let change = (angle - turning.last) * 180 / Math.PI;
+    if (change > 180) change -= 360; else if (change < -180) change += 360;
+    turning.last = angle;
+    return rotateBy(change);
+  }
   const old = pointers.get(event.pointerId);
   if (!old) return;
   const now = { x: event.clientX, y: event.clientY };
   if (pointers.size === 1) {
     moved += Math.hypot(now.x - old.x, now.y - old.y);
-    camera.x -= (now.x - old.x) * scale;
-    camera.y -= (now.y - old.y) * scale;
+    const v = turned(now.x - old.x, now.y - old.y);
+    camera.x -= v.x * scale;
+    camera.y -= v.y * scale;
     applyCamera();
   } else if (pointers.size === 2) {
     const other = [...pointers].find(([id]) => id !== event.pointerId)[1];
     const before = Math.hypot(old.x - other.x, old.y - other.y);
     const after = Math.hypot(now.x - other.x, now.y - other.y);
+    const twist = Math.atan2(now.y - other.y, now.x - other.x) - Math.atan2(old.y - other.y, old.x - other.x);
+    let degrees = twist * 180 / Math.PI;
+    if (degrees > 180) degrees -= 360; else if (degrees < -180) degrees += 360;
     if (before > 0) zoomAt(after / before, (now.x + other.x) / 2, (now.y + other.y) / 2);
+    if (degrees) rotateBy(degrees);
   }
   pointers.set(event.pointerId, now);
 });
 
 svg.addEventListener('pointerup', (event) => {
+  if (turning && event.pointerId === turning.id) { turning = null; return; }
   if (drag) return endDrag(event);
   pointers.delete(event.pointerId);
   if (!usedTwo && moved < 6) {
@@ -360,9 +402,11 @@ svg.addEventListener('pointerup', (event) => {
   tapped = null;
 });
 svg.addEventListener('pointercancel', (event) => {
+  if (turning && event.pointerId === turning.id) { turning = null; return; }
   if (drag) return endDrag(event, true);
   pointers.delete(event.pointerId); tapped = null;
 });
+svg.addEventListener('contextmenu', (event) => event.preventDefault());
 svg.addEventListener('wheel', (event) => {
   event.preventDefault();
   if (drag) return;
@@ -388,16 +432,17 @@ function drawPerson() {
 function movePerson({ x, y }) {
   personAt.x = x;
   personAt.y = y;
-  person.setAttribute('transform', `translate(${x} ${y}) scale(${scale})`);
+  person.setAttribute('transform', `translate(${x} ${y}) rotate(${-camera.rot}) scale(${scale})`);
 }
 
 function startDrag(event) {
   // Remember where on the person we grabbed, so they do not jump to the pointer
+  const grabbed = screenToMap(event.clientX, event.clientY);
   drag = {
     pointerId: event.pointerId,
     from: state.start,
-    dx: personAt.x - event.clientX * scale,
-    dy: personAt.y - event.clientY * scale
+    dx: personAt.x - grabbed.x,
+    dy: personAt.y - grabbed.y
   };
   svg.setPointerCapture(event.pointerId);
   svg.classList.add('placing');
@@ -406,7 +451,8 @@ function startDrag(event) {
 
 function moveDrag(event) {
   if (event.pointerId !== drag.pointerId) return;
-  movePerson({ x: event.clientX * scale + drag.dx, y: event.clientY * scale + drag.dy });
+  const at = screenToMap(event.clientX, event.clientY);
+  movePerson({ x: at.x + drag.dx, y: at.y + drag.dy });
 
   // Find the closest place, by its entrance or its number on the map.
   // If none is near, fall back to where the drag began.
@@ -467,6 +513,8 @@ $('view-map').onclick = () => setView('map');
 $('view-graph').onclick = () => setView('graph');
 $('zoom-in').onclick = () => zoomMiddle(1.4);
 $('zoom-out').onclick = () => zoomMiddle(1 / 1.4);
+$('rot-left').onclick = () => rotateBy(-15);
+$('rot-right').onclick = () => rotateBy(15);
 $('reset').onclick = () => { camera = { ...HOME }; applyCamera(); };
 
 fillStartList();

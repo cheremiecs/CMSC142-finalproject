@@ -125,7 +125,7 @@ h3 { margin: 18px 0 4px; font-size: 15px; }
 /* ---------- Things drawn inside the map ---------- */
 
 /* finder.js sets --grow above 1 on phones, so labels stay readable on a small map */
-.grow { transform: scale(var(--grow, 1)); }
+.grow { transform: rotate(calc(var(--rot, 0) * -1deg)) scale(var(--grow, 1)); }
 
 #map text { font-family: Inter, "Helvetica Neue", Arial, sans-serif; font-weight: 700; text-anchor: middle; dominant-baseline: central; }
 .graph .shapes { opacity: .13; }
