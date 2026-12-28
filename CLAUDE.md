@@ -24,7 +24,7 @@ Tests: `node tests/algorithms.test.js` (needs Node). It should print "All tests 
 
 ## The graph model
 - **Vertices (113):** 4 gates, 42 walkway junctions, 25 places, 26 building entrances, 15 restrooms.
-- **Edges (119):** undirected, weighted in meters. A walkway between two vertices, or a short hop from a building entrance into its restroom (`inside: true`). `accessible: false` marks stairs.
+- **Edges (120):** undirected, weighted in meters. A walkway between two vertices, or a short hop from a building entrance into its restroom (`inside: true`). `accessible: false` marks stairs.
 - **Adjacency list:** written by us in plain JavaScript (`graph.js`).
 
 ## Algorithms

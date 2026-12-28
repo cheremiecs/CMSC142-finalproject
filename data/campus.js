@@ -160,6 +160,7 @@ const CAMPUS = {
     {"a":"j6","b":"b6","meters":7},
     {"a":"j6","b":"b6a","meters":18},
     {"a":"jA7","b":"b6c","meters":20},
+    {"a":"b6c","b":"b6","meters":12},
     {"a":"j6","b":"j6b","meters":33},
     {"a":"j6b","b":"b6b","meters":12},
     {"a":"m6","b":"v6","meters":41},

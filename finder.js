@@ -62,7 +62,6 @@ function showResults() {
   }
   const node = nodeOf(best.id);
   const minutes = Math.max(1, Math.round(best.dist / WALK_SPEED));
-  const checked = node.status.startsWith('Checked');
 
   // One line per walkway on the route, with its meters
   const steps = best.path.slice(1).map((id, i) => {
@@ -75,7 +74,6 @@ function showResults() {
       <h2>${node.label}</h2>
       <p class="distance"><b>${best.dist} m</b> about ${minutes} min walk</p>
       <p>Has restrooms.${node.residentsOnly ? ' Residents only.' : ''}</p>
-      ${checked ? `<p>${node.status}</p>` : ''}
       <ol class="steps">${steps.join('')}</ol>
     </div>
     ${others.length ? '<h3>Next closest</h3>' : ''}
