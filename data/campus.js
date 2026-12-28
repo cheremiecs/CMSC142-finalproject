@@ -1,18 +1,3 @@
-// The campus graph: this is the data the algorithms run on.
-//
-// SAMPLE / ESTIMATED: walkways and meters were estimated from the UPsee map, not
-// measured on foot. Restrooms whose status is "Not checked yet" still need a group check.
-//
-// nodes: x and y are positions on the drawn map (not meters).
-//   Restrooms also have floors, gender, status, ground (one is on the 1st floor)
-//   and elevator (the building has one). residentsOnly: true means only people who
-//   live in the residence halls can use it (told to us by the group).
-// The 18 places added later (courts, cottages, parking, fields) are joined to the nearest walkway
-// by a straight drawn distance / 3.02 map units per meter. SAMPLE: the group must check which
-// walkway each one really connects to.
-// edges: two-way walkways between node a and node b, weighted in meters.
-//   inside: true means the last stretch from a building's entrance to its restroom.
-//   Add accessible: false to an edge with stairs. The group has not marked any yet.
 const CAMPUS = {
   nodes: [
     {"id":"G1","type":"gate","label":"Entrance Gate","x":199.2,"y":404.4},
@@ -253,4 +238,4 @@ const CAMPUS = {
   ]
 };
 
-if (typeof module !== 'undefined') module.exports = { CAMPUS }; // lets the tests load this file
+if (typeof module !== 'undefined') module.exports = { CAMPUS };

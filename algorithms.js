@@ -1,6 +1,3 @@
-// The algorithms that run on the graph: Dijkstra (with a min-heap) and BFS.
-
-// Min-heap: always gives back the item with the smallest distance, in O(log n).
 class MinHeap {
   constructor() { this.items = []; }
   get size() { return this.items.length; }
@@ -9,7 +6,7 @@ class MinHeap {
     const items = this.items;
     items.push(item);
     let i = items.length - 1;
-    while (i > 0) { // move it up while it is smaller than its parent
+    while (i > 0) {
       const parent = Math.floor((i - 1) / 2);
       if (items[parent].dist <= items[i].dist) break;
       [items[parent], items[i]] = [items[i], items[parent]];
@@ -24,7 +21,7 @@ class MinHeap {
     if (items.length > 0) {
       items[0] = last;
       let i = 0;
-      while (true) { // move it down while a child is smaller
+      while (true) {
         const left = 2 * i + 1, right = left + 1;
         let smallest = i;
         if (left < items.length && items[left].dist < items[smallest].dist) smallest = left;
@@ -38,12 +35,9 @@ class MinHeap {
   }
 }
 
-// Dijkstra from `start`. It visits nodes from nearest to farthest, so the first
-// target it reaches is the nearest one. It stops after finding `count` targets.
-// Returns [{ id, dist, path }], nearest first.
 function findNearest(graph, start, isTarget, canUse, count = 1) {
-  const dist = new Map([[start, 0]]); // best distance known so far
-  const previous = new Map();         // the node we came from, to rebuild the path
+  const dist = new Map([[start, 0]]);
+  const previous = new Map();
   const visited = new Set();
   const found = [];
   const heap = new MinHeap();
@@ -51,7 +45,7 @@ function findNearest(graph, start, isTarget, canUse, count = 1) {
 
   while (heap.size > 0 && found.length < count) {
     const { id } = heap.pop();
-    if (visited.has(id)) continue; // an old, longer entry
+    if (visited.has(id)) continue;
     visited.add(id);
 
     if (isTarget(graph.nodes.get(id))) {
@@ -70,14 +64,12 @@ function findNearest(graph, start, isTarget, canUse, count = 1) {
   return found;
 }
 
-// Walk backwards from the end to the start, then flip it.
 function buildPath(previous, end) {
   const path = [end];
   while (previous.has(path[path.length - 1])) path.push(previous.get(path[path.length - 1]));
   return path.reverse();
 }
 
-// BFS from `start`. Returns every node we can reach and how many edges (hops) away it is.
 function bfs(graph, start, canUse) {
   const hops = new Map([[start, 0]]);
   const queue = [start];
@@ -92,4 +84,4 @@ function bfs(graph, start, canUse) {
   return hops;
 }
 
-if (typeof module !== 'undefined') module.exports = { MinHeap, findNearest, bfs }; // lets the tests load this file
+if (typeof module !== 'undefined') module.exports = { MinHeap, findNearest, bfs };

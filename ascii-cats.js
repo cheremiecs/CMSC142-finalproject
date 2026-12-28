@@ -1,5 +1,3 @@
-// ASCII pictures made from the two cat photos (made once, offline, so the page works from a file).
-// Each string is one row of 40 cells. A digit 0 to 7 is how heavy that cell is: 6 and 7 are outlines.
 const CAT_ASCII = {
   nerd: [
     "0000000000000000000000000000000000000000",

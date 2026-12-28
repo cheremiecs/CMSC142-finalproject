@@ -1,12 +1,3 @@
-// The map drawing only. The algorithms never use this file.
-// Based on the layout of UPsee, UP Cebu Campus Explorer, by Sheldon Arthurs Sagrado:
-// https://upsee.sheldonarthursagrado.site
-//
-// shapes: the campus drawing, in order from bottom to top. They are the paths of UPsee's own vector map
-//   (up_map.svg from the UPCampus-frontend repo, by Sheldon Arthurs Sagrado, used with permission),
-//   moved and scaled to our map units. Nothing is traced or redrawn by hand.
-// places: the numbered labels (UPsee numbering). "fullName" shows on hover, "name" when zoomed in.
-//   "node" is the graph node a tap selects. "hidden": true means no label is drawn, but the person can stand there.
 const MAP = {
   bounds: { x: 34, y: -1, w: 946, h: 913 },
   places: [

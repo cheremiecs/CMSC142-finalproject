@@ -1,4 +1,3 @@
-// Run with: node tests/algorithms.test.js
 const assert = require('assert');
 const { Graph } = require('../graph.js');
 const { MinHeap, findNearest, bfs } = require('../algorithms.js');
@@ -7,8 +6,6 @@ const { CAMPUS } = require('../data/campus.js');
 function test(name, run) { run(); console.log('ok  ' + name); }
 const isRestroom = (node) => node.type === 'restroom';
 
-// Small invented graph from the planning stage, worked out by hand.
-// Each row: a, b, meters, accessible
 const rows = [
   ['g1','j1',40,1],['j1','j3',75,1],['j3','j4',35,1],['j4','j6',125,1],['j3','b1',20,1],
   ['b1','r1',15,1],['b1','b2',40,1],['b2','r2',15,1],['j6','b7',30,1],['b7','r7',15,1],
@@ -60,7 +57,6 @@ test('campus: BFS reaches every node', () => {
   assert.strictEqual(bfs(campus, 'G1').size, CAMPUS.nodes.length);
 });
 
-// Bellman-Ford is slower but works a different way, so agreeing with it is real evidence.
 function bellmanFord(start) {
   const dist = Object.fromEntries(CAMPUS.nodes.map((n) => [n.id, Infinity]));
   dist[start] = 0;
@@ -83,7 +79,7 @@ test('campus: Dijkstra agrees with Bellman-Ford from every node', () => {
       assert.strictEqual(r.dist, expected[r.id]);
       const walked = r.path.slice(1).reduce((sum, id, i) =>
         sum + campus.neighbors(r.path[i]).find((n) => n.to === id).edge.meters, 0);
-      assert.strictEqual(walked, r.dist); // the path adds up to the distance
+      assert.strictEqual(walked, r.dist);
     }
   }
 });

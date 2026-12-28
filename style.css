@@ -5,7 +5,6 @@
   --cream: #f3e6d3;
   --mono: "Courier New", Consolas, monospace;
 
-  /* The TV width. --u is 1% of it, so everything on the TV scales together. */
   --w: min(60vw, 106vh);
   --u: calc(var(--w) / 100);
 }
@@ -17,7 +16,6 @@ html { scroll-behavior: smooth; }
 body {
   margin: 0;
   color: var(--cream);
-  /* One background for the whole page, so both screens match */
   background:
     radial-gradient(rgba(0, 0, 0, .3) 1px, transparent 1.4px) 0 0 / 5px 5px,
     radial-gradient(ellipse at 45% 40%, transparent 30%, rgba(50, 10, 13, .85) 100%),
@@ -26,7 +24,6 @@ body {
   font-family: Inter, "Helvetica Neue", Arial, sans-serif;
 }
 
-/* The first screen fills the window and hides what sticks out of it */
 .hero {
   position: relative;
   isolation: isolate;
@@ -35,8 +32,6 @@ body {
   overflow: hidden;
 }
 
-/* ---------- ASCII playground ---------- */
-
 #playground { position: absolute; inset: 0; }
 
 .ascii {
@@ -44,7 +39,7 @@ body {
   left: 0;
   top: 0;
   cursor: grab;
-  touch-action: pan-y; /* up and down swipes scroll the page, sideways ones grab the toy */
+  touch-action: pan-y;
   user-select: none;
   -webkit-user-select: none;
   will-change: transform;
@@ -52,7 +47,6 @@ body {
 .ascii canvas { display: block; }
 .ascii.held { cursor: grabbing; z-index: 1; }
 
-/* Dashed box and "+ grab" label */
 .ascii::before {
   content: "";
   position: absolute;
@@ -75,8 +69,6 @@ body {
 .ascii:hover::after, .ascii.held::after { animation: blink 1s steps(1) infinite; }
 @keyframes blink { 0%, 100% { opacity: 1; } 60% { opacity: .45; } }
 
-/* ---------- Television ---------- */
-
 .tv {
   position: absolute;
   width: var(--w);
@@ -98,7 +90,6 @@ body {
   transform: rotate(-4deg);
   z-index: 2;
 }
-/* The side TVs ignore the mouse, so toilets behind them can still be grabbed */
 .tv-top, .tv-bottom { pointer-events: none; }
 .tv-top { left: 73vw; bottom: 73%; transform: rotate(-3deg); }
 .tv-bottom { right: 68vw; top: 58%; transform: rotate(-4deg); }
@@ -113,14 +104,12 @@ body {
   border-radius: 9% / 11%;
   border: calc(var(--u) * .9) solid #050606;
   background:
-    /* ceiling lights reflected on the glass */
     linear-gradient(172deg, transparent 9%, rgba(225, 255, 238, .5) 10%, transparent 12%) 0 0 / 46% 100% no-repeat,
     linear-gradient(187deg, transparent 8%, rgba(225, 255, 238, .4) 9.5%, transparent 12%) 100% 0 / 48% 100% no-repeat,
     radial-gradient(ellipse at 50% 45%, transparent 45%, rgba(0, 0, 0, .5) 100%),
     linear-gradient(#59685f, #3b4742 28%, #4a504e 55%, #6b706e);
   box-shadow: 0 0 0 calc(var(--u) * .3) #2a2d2d;
 }
-/* Scanlines */
 .screen::after {
   content: "";
   position: absolute;
@@ -162,8 +151,6 @@ body {
   background: radial-gradient(circle, #7b807e 0 calc(var(--u) * .35), #030404 calc(var(--u) * .45) calc(var(--u) * 1), transparent calc(var(--u) * 1.1)) 0 0 / 25% 50% #0c0e0e;
 }
 
-/* ---------- Title and START ---------- */
-
 h1 {
   position: absolute;
   inset: 15% 0 auto;
@@ -181,7 +168,6 @@ h1 span { display: block; }
 .start {
   position: absolute;
   z-index: 1;
-  /* centered under the title */
   left: 0;
   right: 0;
   bottom: 12%;
@@ -219,8 +205,6 @@ h1 span { display: block; }
 .start:hover .led, .start:focus-visible .led { background: #1f9d3a; box-shadow: 0 0 8px #1f9d3a; animation: none; }
 @keyframes led { 50% { opacity: .3; } }
 
-/* ---------- Stickers ---------- */
-
 .sticker {
   position: absolute;
   z-index: 3;
@@ -232,7 +216,7 @@ h1 span { display: block; }
 }
 .sticker img { display: block; width: 100%; }
 .smiley { width: calc(var(--u) * 15); left: 0; top: 2%; }
-.smiley img { clip-path: inset(0 8% 0 0); } /* hides a stray bit at the edge of the image */
+.smiley img { clip-path: inset(0 8% 0 0); }
 .ticket { width: calc(var(--u) * 27); left: 65%; top: -9%; }
 .ticket .lift, .ticket .residue { rotate: 8deg; }
 .star { width: calc(var(--u) * 17); left: 0; bottom: 0; }
@@ -270,7 +254,6 @@ h1 span { display: block; }
   30% { transform: perspective(500px) rotate3d(1, -1, 0, 35deg) translateY(-6%); opacity: 1; }
   100% { transform: perspective(500px) rotate3d(1, -1, 0, 80deg) translate(20%, 90%) rotate(25deg); opacity: 0; }
 }
-/* The little "+" that floats up on a click */
 .pop {
   position: absolute;
   left: 50%;
@@ -284,8 +267,6 @@ h1 span { display: block; }
 @keyframes pop { to { transform: translateY(-180%) scale(1.3); opacity: 0; } }
 
 a:focus-visible, button:focus-visible { outline: 3px solid #fff; outline-offset: 3px; }
-
-/* ---------- About section ---------- */
 
 .more {
   position: absolute;
@@ -301,29 +282,25 @@ a:focus-visible, button:focus-visible { outline: 3px solid #fff; outline-offset:
   text-decoration: none;
   white-space: nowrap;
 }
-/* Down arrow, drawn as two sides of a tilted square */
 .more span { display: inline-block; width: 8px; height: 8px; margin: 0 2px 3px 8px; border: solid currentColor; border-width: 0 2px 2px 0; transform: rotate(45deg); }
 .more:hover { color: #2a1006; background: var(--orange); }
 
 .about {
   padding: clamp(56px, 10vh, 120px) 24px 32px;
-  border-top: 12px solid #0b0c0c; /* a "shelf" that hides where the TVs are cut off */
+  border-top: 12px solid #0b0c0c;
   box-shadow: inset 0 14px 22px -10px rgba(0, 0, 0, .6);
   font: 17px/1.6 var(--mono);
-  /* Fills the window, like the first screen, with the notes in the middle */
   box-sizing: border-box;
   min-height: 100vh;
   min-height: 100svh;
   display: flex;
   align-items: center;
 }
-/* The ASCII cats are draggable over the whole second screen */
 .about { position: relative; overflow: hidden; }
 #about-playground { position: absolute; inset: 0; z-index: 2; pointer-events: none; }
 #about-playground .ascii { pointer-events: auto; }
 @media (min-aspect-ratio: 1/1) {
   .about { padding-top: 40px; padding-bottom: 40px; }
-  /* Two rows of notes plus the gap fit the window height; the notes grow to fill it */
   .about .about-inner { max-width: min(100%, 1100px, calc((100svh - 132px) * .986 + 60px)); }
   .about .note { max-width: none; }
 }
@@ -336,8 +313,6 @@ a:focus-visible, button:focus-visible { outline: 3px solid #fff; outline-offset:
   gap: 40px 60px;
 }
 
-/* Pinned paper notes. Text is sized in cqw (1% of the note's width),
-   so it always fits the paper. */
 .note {
   container-type: inline-size;
   width: 100%;
@@ -374,8 +349,6 @@ a:focus-visible, button:focus-visible { outline: 3px solid #fff; outline-offset:
   .note { max-width: 320px; }
 }
 
-/* ---------- START: zoom into the screen ---------- */
-
 .flash {
   position: fixed;
   inset: 0;
@@ -391,8 +364,6 @@ a:focus-visible, button:focus-visible { outline: 3px solid #fff; outline-offset:
 }
 .warp h1 { filter: brightness(1.15) blur(1px); transition: filter .8s; }
 .warp .flash { opacity: 1; transition: opacity .35s .55s; }
-
-/* ---------- Phones held upright ---------- */
 
 @media (max-aspect-ratio: 1/1) {
   :root { --w: min(94vw, 100vh); }
